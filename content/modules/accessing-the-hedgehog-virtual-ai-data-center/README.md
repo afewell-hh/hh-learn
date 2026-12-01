@@ -113,7 +113,7 @@ gcloud compute instances describe hedgehog-lab \
   --format='get(networkInterfaces[0].accessConfigs[0].natIP)'
 ```
 
-**Deployment usually takes 2–5 minutes.** Allow 5–10 minutes after VM startup before trying the web services. Fabric BGP convergence can take longer; use the `hhfab vlab inspect` check below before starting fabric exercises.
+**Deployment usually takes 2–5 minutes.** Allow 5–10 minutes after VM startup before trying the web services. Fabric BGP convergence can take longer; use the [Check Lab Status](#check-lab-status-after-ssh) command before starting fabric exercises.
 
 ### Managing Your Lab (Stop, Start, Delete)
 
@@ -193,7 +193,7 @@ docker ps
 kubectl get pods -A
 ```
 
-Do not start fabric exercises until `hhfab vlab inspect` passes. If it reports BGP neighbors that are not yet established shortly after startup, wait a few minutes and run the same command again. If it still fails 20 minutes after VM startup, keep the error output and seek help rather than treating the lab as ready. A later successful retry does not erase the earlier failure from your notes.
+Do not start fabric exercises until `hhfab vlab inspect` passes. If it reports BGP neighbors that are not yet established shortly after startup, wait a few minutes and rerun `cd ~/hhfab && hhfab vlab inspect`. If it still fails 20 minutes after the VM first reaches RUNNING, save the error output and seek help rather than treating the lab as ready.
 
 ---
 
