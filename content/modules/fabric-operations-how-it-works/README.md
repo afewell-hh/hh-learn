@@ -344,6 +344,8 @@ kubectl get agents
 # ...
 ```
 
+The sample `VERSION` value comes from the released R0 image. Use the value reported by your own lab; it may change with the image release. Compare `APPLIEDG` with `CURRENTG` rather than matching the sample version.
+
 > **Note on events:** The current Fabric version does not emit Kubernetes Events for VPC operations. Read `test-vpc` to confirm its stored spec; Agent status reports only the current switch baseline for this unattached VPC.
 
 **Success Criteria:**

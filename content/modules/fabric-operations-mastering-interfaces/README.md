@@ -575,7 +575,7 @@ kubectl get vpcattachments
 kubectl get agents
 ```
 
-Confirm that `test-vpc` exists and read its stored subnet spec. It is unattached in this module, so no server DHCP claim follows from its existence. A VPC `Events: <none>` line is expected in Fabric v0.96.2 and **does not prove** reconciliation or server connectivity. For a real attached VPC, confirm the named VPCAttachment and connection, then check affected Agent desired entries, `APPLIEDG == CURRENTG`, the server lease and a bounded dataplane test. An admission rejection may stop an invalid object before it exists; use the returned API error instead of inventing a VPC warning event.
+Confirm that `test-vpc` exists and read its stored subnet spec. It is unattached in this module, so no server DHCP claim follows from its existence. A VPC `Events: <none>` line is expected on the released R0 baseline and **does not prove** reconciliation or server connectivity. For a real attached VPC, confirm the named VPCAttachment and connection, then check affected Agent desired entries, `APPLIEDG == CURRENTG`, the server lease and a bounded dataplane test. An admission rejection may stop an invalid object before it exists; use the returned API error instead of inventing a VPC warning event.
 
 ### Step 3: Read observed fabric health
 

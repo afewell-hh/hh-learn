@@ -32,7 +32,7 @@
     {
       "id": "q3",
       "type": "multiple_choice",
-      "stem": "On fabric v0.96.2, querying .status.state.interfaces[\"E1/3\"].vlans returns null. How should you interpret that result?",
+      "stem": "In the lab, querying .status.state.interfaces[\"E1/3\"].vlans returns null. How should you interpret that result?",
       "options": [
         {"id": "a", "text": "That field is unavailable; inspect the specs when objects exist"},
         {"id": "b", "text": "No VLAN can be configured on the switch"},

@@ -42,7 +42,7 @@ Know the read-only checks from Course 4.1 and have `kubectl` configured as `ubun
 
 The user's story includes several possible explanations: the desired VPC may be absent, an attachment may reference the wrong Connection, the latest Agent generation may be pending, or a real forwarding fault may exist. A VLAN conflict is only a hypothesis until the relevant objects and submission result support it.
 
-The released R0 wiring connects server-07 to `leaf-03/E1/3` through `server-07--unbundled--leaf-03`. The VM does **not** seed `customer-app-vpc`, its attachment, or the fictional `existing-vpc-prod`. The pinned fabric v0.96.2 does not silently move a manually chosen VLAN 1025 to 1020, and `.status.state.interfaces` has no `vlans` field. Do not build the old incident story into the lab as a fixture.
+The released R0 wiring connects server-07 to `leaf-03/E1/3` through `server-07--unbundled--leaf-03`. The VM does **not** seed `customer-app-vpc`, its attachment, or the fictional `existing-vpc-prod`. The course's tested Fabric versions do not silently move a manually chosen VLAN 1025 to 1020, and Agent `.status.state.interfaces` has no `vlans` field. Do not build the old incident story into the lab as a fixture.
 
 ### Task 1: Check the reported resources and real wiring
 
@@ -97,7 +97,7 @@ Write a short handoff with **reported symptom**, **observed facts**, **unknown s
 
 ## How to test a VLAN-conflict claim
 
-A server expecting one VLAN while its VPC configuration requests another is a possible incident hypothesis. Test it against real objects and submission output. On the released R0 baseline, neither `customer-app-vpc` nor `existing-vpc-prod` is present; 10.20.10.0/24 is outside this image's default IPv4Namespace; and fabric v0.96.2 does not expose an interface `.vlans` status field or silently reassign a conflicting manually chosen VLAN. Those facts cannot confirm a VLAN-conflict root cause for this report.
+A server expecting one VLAN while its VPC configuration requests another is a possible incident hypothesis. Test it against real objects and submission output. On the released R0 baseline, neither `customer-app-vpc` nor `existing-vpc-prod` is present, and 10.20.10.0/24 is outside this image's default IPv4Namespace. The tested R0 and R1 Agent schemas do not expose an interface `.vlans` status field; VPC admission does not silently reassign a conflicting manually chosen VLAN. Those facts cannot confirm a VLAN-conflict root cause for this report.
 
 When a real attachment exists, compare its subnet and Connection fields with the VPC and wiring specs. Use Agent generations for applied desired state, interface status and Grafana for operational context, and a server-side test for the dataplane. If a validation error occurred, use the recorded apply or ArgoCD sync output. The Pre-Support Diagnostic Checklist shows how to package evidence privately for support.
 
