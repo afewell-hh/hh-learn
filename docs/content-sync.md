@@ -47,6 +47,7 @@ The script automatically:
 GitHub Actions workflow `.github/workflows/sync-content.yml` runs `npm run sync:content` on pushes to `main` that touch `content/modules/**`.
 
 For a bounded manual sync, dispatch that workflow with `module_slugs` set to a comma-separated list of module folder names. A scoped run updates only those modules and never deletes other rows. The workflow resolves the table by its `modules` name when no numeric table ID secret is configured, and its preflight reads that exact table before writes.
+Locally, `--module=<slug>` accepts one slug and can be repeated. A successful scoped run still publishes the whole table, including any unpublished drafts already present; inspect pending drafts before dispatching a live run.
 
 Required repository secret: one of `HUBSPOT_PROJECT_ACCESS_TOKEN`, `HUBSPOT_API_TOKEN`, or `HUBSPOT_PRIVATE_APP_TOKEN`. `HUBDB_MODULES_TABLE_ID` is optional when the table is named `modules`.
 
