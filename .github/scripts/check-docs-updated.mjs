@@ -19,6 +19,7 @@ const impactGlobs = [
 ];
 const docsFiles = [
   'docs/course-authoring.md',
+  'docs/content-sync.md',
   'docs/project-management.md',
 ];
 

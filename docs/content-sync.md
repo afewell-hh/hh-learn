@@ -41,16 +41,18 @@ Ensure the table uses `hs_path` for dynamic page routing when configuring the `/
 The script automatically:
 - Retries HubSpot API calls on 429/403 responses with exponential backoff.
 - Waits 1.5 seconds between modules to avoid Cloudflare throttling.
-- Publishes the HubDB table after successful writes and reports any failures without aborting the run.
+- Publishes the HubDB table after all selected module writes succeed; a failed module stops publication and fails the run.
 
 ## CI/CD Automation
 GitHub Actions workflow `.github/workflows/sync-content.yml` runs `npm run sync:content` on pushes to `main` that touch `content/modules/**`.
 
-Required repository secrets:
-- `HUBSPOT_PRIVATE_APP_TOKEN`
-- `HUBDB_MODULES_TABLE_ID`
+For a bounded manual sync, dispatch that workflow with `module_slugs` set to a comma-separated list of module folder names. A scoped run updates only those modules and never deletes other rows. The workflow resolves the table by its `modules` name when no numeric table ID secret is configured, and its preflight reads that exact table before writes.
+Locally, `--module=<slug>` accepts one slug and can be repeated. HubDB publication always applies to the whole table, so the scoped sync compares published and draft rows before writing and again before publishing. It stops if unrelated drafts exist or appear during the run. A failed scoped run may leave drafts for its selected modules; retry with the same selection to replace them, or resolve them manually before a different scoped publication.
 
-After updating secrets, trigger the workflow manually from the Actions tab to validate access.
+Required repository secret: one of `HUBSPOT_PROJECT_ACCESS_TOKEN`, `HUBSPOT_API_TOKEN`, or `HUBSPOT_PRIVATE_APP_TOKEN`. `HUBDB_MODULES_TABLE_ID` is optional when the table is named `modules`.
+
+After configuring a HubSpot token, trigger the workflow manually from the Actions tab to validate access.
+If a selected module fails after another draft row was updated, the run fails before table publication; those draft changes remain unpublished until a later successful sync or manual cleanup.
 
 ## HubSpot Configuration Checklist
 1. **Create HubDB table** using the schema above and record its numeric ID.

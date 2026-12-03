@@ -14,6 +14,32 @@ permissions:
   pull-requests: read
 
 jobs:
+  sync-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      - run: npm ci --ignore-scripts
+      - name: Exercise module sync without credentials or writes
+        run: |
+          npm run sync:content -- --dry-run --module=fabric-operations-diagnosis-lab
+          test -f dist/package.json
+          if node dist/src/sync/markdown-to-hubdb.js --dry-run --module=not-a-real-module; then
+            echo 'Unknown module unexpectedly passed' >&2
+            exit 1
+          fi
+          if node dist/src/sync/markdown-to-hubdb.js --dry-run --module not-a-real-module; then
+            echo 'Malformed module scope unexpectedly passed' >&2
+            exit 1
+          fi
+          if SYNC_MODULE_SLUGS=', ,' node dist/src/sync/markdown-to-hubdb.js --dry-run; then
+            echo 'Empty module scope unexpectedly passed' >&2
+            exit 1
+          fi
+          node scripts/test-hubdb-draft-state.mjs
+
   validate:
     runs-on: ubuntu-latest
     steps:

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "tsc -p tsconfig.json && tsc -p tsconfig.lambda.json",
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.lambda.json && node scripts/mark-dist-esm.cjs",
     "build:scripts-cjs": "tsc -p tsconfig.scripts.cjs.json",
     "lint": "eslint .",
     "format": "prettier --write .",

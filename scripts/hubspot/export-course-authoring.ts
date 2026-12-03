@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { writeFileSync, mkdirSync } from 'fs';
+import { accessSync, writeFileSync, mkdirSync } from 'fs';
 import { join } from 'path';
 import { getHubSpotClient } from '../../src/shared/hubspot.js';
 
@@ -141,8 +141,7 @@ async function main() {
       for (const slug of referencedCourses) {
         const path = join('content', 'courses', `${slug}.json`);
         try {
-          // eslint-disable-next-line @typescript-eslint/no-var-requires
-          require('fs').accessSync(path);
+          accessSync(path);
           continue; // already exists
         } catch {}
         const row = courseRows.find((r: any) => {

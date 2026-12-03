@@ -19,6 +19,7 @@ import { fileURLToPath } from 'url';
 import { marked } from 'marked';
 import matter from 'gray-matter';
 import { getHubSpotClient } from '../shared/hubspot.js';
+import { unrelatedDraftPaths } from './draft-state.js';
 import type { ModuleMedia } from '../shared/types.js';
 
 // ES module compatibility: get __dirname equivalent
@@ -30,8 +31,6 @@ marked.setOptions({
   gfm: true, // GitHub Flavored Markdown
   breaks: false,
 });
-
-const hubspot = getHubSpotClient();
 
 const TABLE_ID = process.env.HUBDB_MODULES_TABLE_ID;
 
@@ -111,8 +110,29 @@ async function retryWithBackoff<T>(
   throw lastError;
 }
 
-async function syncModules(dryRun: boolean = false) {
+async function readAllRows(hubspot: ReturnType<typeof getHubSpotClient>, table: string, draft: boolean) {
+  const rows: any[] = [];
+  const seen = new Set<string>();
+  let after: string | undefined;
+  do {
+    const page = await retryWithBackoff(() => draft
+      ? hubspot.cms.hubdb.rowsApi.readDraftTableRows(table, undefined, after, 100)
+      : hubspot.cms.hubdb.rowsApi.getTableRows(table, undefined, after, 100));
+    rows.push(...page.results);
+    after = page.paging?.next?.after;
+    if (after) {
+      if (seen.has(after)) throw new Error('HubDB row pagination repeated a cursor');
+      seen.add(after);
+    }
+  } while (after);
+  return rows;
+}
+
+async function syncModules(dryRun: boolean = false, selectedSlugs: string[] = []) {
   console.log('🔄 Starting module sync to HubDB...\n');
+  if (selectedSlugs.some(slug => !/^[a-z0-9-]+$/.test(slug))) {
+    throw new Error('Module slugs must contain only lowercase letters, digits, and hyphens');
+  }
 
   if (dryRun) {
     console.log('🧪 Dry run enabled — HubDB updates will be skipped.\n');
@@ -122,7 +142,11 @@ async function syncModules(dryRun: boolean = false) {
 
   const modulesDir = join(process.cwd(), 'content/modules');
   const moduleDirs = await readdir(modulesDir, { withFileTypes: true });
-  const modules = moduleDirs.filter(d => d.isDirectory()).map(d => d.name);
+  const allModules = moduleDirs.filter(d => d.isDirectory()).map(d => d.name);
+  const missing = selectedSlugs.filter(slug => !allModules.includes(slug));
+  if (missing.length) throw new Error(`Unknown module slug(s): ${missing.join(', ')}`);
+  const modules = selectedSlugs.length ? allModules.filter(slug => selectedSlugs.includes(slug)) : allModules;
+  const hubspot = dryRun ? undefined : getHubSpotClient();
 
   // Discover archived modules directory (soft archive or delete per strategy)
   const archiveDirRel = process.env.SYNC_ARCHIVE_DIR || 'content/archive';
@@ -143,11 +167,13 @@ async function syncModules(dryRun: boolean = false) {
   let existingRows: any[] = [];
   if (!dryRun) {
     console.log('📥 Fetching existing HubDB rows...');
-    const existingRowsResponse = await retryWithBackoff(() =>
-      hubspot.cms.hubdb.rowsApi.getTableRows(TABLE_ID!, undefined, undefined, undefined)
-    );
-    existingRows = existingRowsResponse.results || [];
+    existingRows = await readAllRows(hubspot!, TABLE_ID!, false);
     console.log(`   Found ${existingRows.length} existing rows\n`);
+    if (selectedSlugs.length) {
+      const draftRows = await readAllRows(hubspot!, TABLE_ID!, true);
+      const pending = unrelatedDraftPaths(existingRows, draftRows, selectedSlugs);
+      if (pending.length) throw new Error(`Unpublished HubDB drafts exist before scoped sync: ${pending.join(', ')}`);
+    }
   }
 
 
@@ -289,7 +315,7 @@ async function syncModules(dryRun: boolean = false) {
       await retryWithBackoff(async () => {
         if (existingRow) {
           // Update existing row using its numeric ID
-          await hubspot.cms.hubdb.rowsApi.updateDraftTableRow(
+          await hubspot!.cms.hubdb.rowsApi.updateDraftTableRow(
             TABLE_ID!,
             String(existingRow.id), // numeric id -> string
             row as any
@@ -297,7 +323,7 @@ async function syncModules(dryRun: boolean = false) {
           console.log(`  ✓ Updated: ${fm.title}`);
         } else {
           // Row doesn't exist, create it
-          await hubspot.cms.hubdb.rowsApi.createTableRow(
+          await hubspot!.cms.hubdb.rowsApi.createTableRow(
             TABLE_ID!,
             row as any
           );
@@ -335,8 +361,17 @@ async function syncModules(dryRun: boolean = false) {
     }
   }
 
+  if (failCount) throw new Error(`${failCount} module(s) failed to sync; table was not published`);
+
+  if (!dryRun && selectedSlugs.length) {
+    const publishedRows = await readAllRows(hubspot!, TABLE_ID!, false);
+    const draftRows = await readAllRows(hubspot!, TABLE_ID!, true);
+    const unrelated = unrelatedDraftPaths(publishedRows, draftRows, selectedSlugs);
+    if (unrelated.length) throw new Error(`Unrelated HubDB drafts appeared during scoped sync: ${unrelated.join(', ')}`);
+  }
+
   // Optionally delete or archive HubDB rows that no longer exist in content/modules
-  const deleteMissing = (process.env.SYNC_DELETE_MISSING || 'true').toLowerCase() === 'true';
+  const deleteMissing = selectedSlugs.length === 0 && (process.env.SYNC_DELETE_MISSING || 'true').toLowerCase() === 'true';
   if (!dryRun && deleteMissing) {
     const contentSlugs = new Set(modules.map((m) => m.toLowerCase()));
     const toDelete = existingRows.filter((r: any) => !contentSlugs.has((r.path || '').toLowerCase()));
@@ -351,7 +386,7 @@ async function syncModules(dryRun: boolean = false) {
           for (const r of wantsArchive) {
             try {
               await retryWithBackoff(async () => {
-                await hubspot.cms.hubdb.rowsApi.purgeDraftTableRow(TABLE_ID!, String(r.id));
+                await hubspot!.cms.hubdb.rowsApi.purgeDraftTableRow(TABLE_ID!, String(r.id));
               });
               console.log(`  • Deleted (archived dir): ${r.path}`);
             } catch (err: any) {
@@ -371,7 +406,7 @@ async function syncModules(dryRun: boolean = false) {
                 values: { ...(r.values || {}), tags: currentTags.join(',') }
               } as any;
               await retryWithBackoff(async () => {
-              await hubspot.cms.hubdb.rowsApi.updateDraftTableRow(TABLE_ID!, String(r.id), update);
+              await hubspot!.cms.hubdb.rowsApi.updateDraftTableRow(TABLE_ID!, String(r.id), update);
               });
               console.log(`  • Archived (tagged): ${r.path}`);
             } catch (err: any) {
@@ -386,7 +421,7 @@ async function syncModules(dryRun: boolean = false) {
         for (const r of realDeletes) {
           try {
             await retryWithBackoff(async () => {
-              await hubspot.cms.hubdb.rowsApi.purgeDraftTableRow(TABLE_ID!, String(r.id));
+              await hubspot!.cms.hubdb.rowsApi.purgeDraftTableRow(TABLE_ID!, String(r.id));
             });
             console.log(`  • Deleted: ${r.path || r.id}`);
           } catch (err: any) {
@@ -398,7 +433,7 @@ async function syncModules(dryRun: boolean = false) {
       // Publish after updates/deletions
       console.log('📤 Publishing HubDB table after updates...');
       await retryWithBackoff(async () => {
-    await hubspot.cms.hubdb.tablesApi.publishDraftTable(TABLE_ID!);
+    await hubspot!.cms.hubdb.tablesApi.publishDraftTable(TABLE_ID!);
       });
     }
   } else if (dryRun) {
@@ -411,7 +446,7 @@ async function syncModules(dryRun: boolean = false) {
     // Publish table (with retry)
     console.log('\n📤 Publishing HubDB table...');
     await retryWithBackoff(async () => {
-      await hubspot.cms.hubdb.tablesApi.publishDraftTable(TABLE_ID!);
+      await hubspot!.cms.hubdb.tablesApi.publishDraftTable(TABLE_ID!);
     });
 
     console.log('✅ Sync complete! Table published.\n');
@@ -421,12 +456,21 @@ async function syncModules(dryRun: boolean = false) {
   console.log(`Summary: ${successCount} succeeded, ${failCount} failed\n`);
 }
 
-// Parse command line arguments
-const args = process.argv.slice(2);
-const dryRun = args.includes('--dry-run');
+async function main() {
+  const args = process.argv.slice(2);
+  const unknown = args.filter(arg => arg !== '--dry-run' && !arg.startsWith('--module='));
+  if (unknown.length) throw new Error(`Unknown sync argument(s): ${unknown.join(', ')}`);
+  const envScope = process.env.SYNC_MODULE_SLUGS || '';
+  const envSlugs = envScope.split(',').map(slug => slug.trim()).filter(Boolean);
+  if (envScope.trim() && !envSlugs.length) throw new Error('SYNC_MODULE_SLUGS contains no module slugs');
+  const selectedSlugs = [
+    ...args.filter(arg => arg.startsWith('--module=')).map(arg => arg.slice('--module='.length).trim()),
+    ...envSlugs,
+  ];
+  await syncModules(args.includes('--dry-run'), [...new Set(selectedSlugs)]);
+}
 
-// Run sync
-syncModules(dryRun).catch(err => {
+main().catch(err => {
   console.error('❌ Sync failed:', err);
   process.exit(1);
 });
