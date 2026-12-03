@@ -19,6 +19,7 @@ import { fileURLToPath } from 'url';
 import { marked } from 'marked';
 import matter from 'gray-matter';
 import { getHubSpotClient } from '../shared/hubspot.js';
+import { unrelatedDraftPaths } from './draft-state.js';
 import type { ModuleMedia } from '../shared/types.js';
 
 // ES module compatibility: get __dirname equivalent
@@ -109,6 +110,24 @@ async function retryWithBackoff<T>(
   throw lastError;
 }
 
+async function readAllRows(hubspot: ReturnType<typeof getHubSpotClient>, table: string, draft: boolean) {
+  const rows: any[] = [];
+  const seen = new Set<string>();
+  let after: string | undefined;
+  do {
+    const page = await retryWithBackoff(() => draft
+      ? hubspot.cms.hubdb.rowsApi.readDraftTableRows(table, undefined, after, 100)
+      : hubspot.cms.hubdb.rowsApi.getTableRows(table, undefined, after, 100));
+    rows.push(...page.results);
+    after = page.paging?.next?.after;
+    if (after) {
+      if (seen.has(after)) throw new Error('HubDB row pagination repeated a cursor');
+      seen.add(after);
+    }
+  } while (after);
+  return rows;
+}
+
 async function syncModules(dryRun: boolean = false, selectedSlugs: string[] = []) {
   console.log('🔄 Starting module sync to HubDB...\n');
   if (selectedSlugs.some(slug => !/^[a-z0-9-]+$/.test(slug))) {
@@ -148,11 +167,13 @@ async function syncModules(dryRun: boolean = false, selectedSlugs: string[] = []
   let existingRows: any[] = [];
   if (!dryRun) {
     console.log('📥 Fetching existing HubDB rows...');
-    const existingRowsResponse = await retryWithBackoff(() =>
-      hubspot!.cms.hubdb.rowsApi.getTableRows(TABLE_ID!, undefined, undefined, undefined)
-    );
-    existingRows = existingRowsResponse.results || [];
+    existingRows = await readAllRows(hubspot!, TABLE_ID!, false);
     console.log(`   Found ${existingRows.length} existing rows\n`);
+    if (selectedSlugs.length) {
+      const draftRows = await readAllRows(hubspot!, TABLE_ID!, true);
+      const pending = unrelatedDraftPaths(existingRows, draftRows, selectedSlugs);
+      if (pending.length) throw new Error(`Unpublished HubDB drafts exist before scoped sync: ${pending.join(', ')}`);
+    }
   }
 
 
@@ -342,6 +363,13 @@ async function syncModules(dryRun: boolean = false, selectedSlugs: string[] = []
 
   if (failCount) throw new Error(`${failCount} module(s) failed to sync; table was not published`);
 
+  if (!dryRun && selectedSlugs.length) {
+    const publishedRows = await readAllRows(hubspot!, TABLE_ID!, false);
+    const draftRows = await readAllRows(hubspot!, TABLE_ID!, true);
+    const unrelated = unrelatedDraftPaths(publishedRows, draftRows, selectedSlugs);
+    if (unrelated.length) throw new Error(`Unrelated HubDB drafts appeared during scoped sync: ${unrelated.join(', ')}`);
+  }
+
   // Optionally delete or archive HubDB rows that no longer exist in content/modules
   const deleteMissing = selectedSlugs.length === 0 && (process.env.SYNC_DELETE_MISSING || 'true').toLowerCase() === 'true';
   if (!dryRun && deleteMissing) {
@@ -428,16 +456,21 @@ async function syncModules(dryRun: boolean = false, selectedSlugs: string[] = []
   console.log(`Summary: ${successCount} succeeded, ${failCount} failed\n`);
 }
 
-// Parse command line arguments
-const args = process.argv.slice(2);
-const dryRun = args.includes('--dry-run');
-const selectedSlugs = [
-  ...args.filter(arg => arg.startsWith('--module=')).map(arg => arg.slice('--module='.length)),
-  ...(process.env.SYNC_MODULE_SLUGS || '').split(',').map(slug => slug.trim()).filter(Boolean),
-].map(slug => slug.trim());
+async function main() {
+  const args = process.argv.slice(2);
+  const unknown = args.filter(arg => arg !== '--dry-run' && !arg.startsWith('--module='));
+  if (unknown.length) throw new Error(`Unknown sync argument(s): ${unknown.join(', ')}`);
+  const envScope = process.env.SYNC_MODULE_SLUGS || '';
+  const envSlugs = envScope.split(',').map(slug => slug.trim()).filter(Boolean);
+  if (envScope.trim() && !envSlugs.length) throw new Error('SYNC_MODULE_SLUGS contains no module slugs');
+  const selectedSlugs = [
+    ...args.filter(arg => arg.startsWith('--module=')).map(arg => arg.slice('--module='.length).trim()),
+    ...envSlugs,
+  ];
+  await syncModules(args.includes('--dry-run'), [...new Set(selectedSlugs)]);
+}
 
-// Run sync
-syncModules(dryRun, [...new Set(selectedSlugs)]).catch(err => {
+main().catch(err => {
   console.error('❌ Sync failed:', err);
   process.exit(1);
 });

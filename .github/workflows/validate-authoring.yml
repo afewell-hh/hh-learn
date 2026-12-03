@@ -30,6 +30,15 @@ jobs:
             echo 'Unknown module unexpectedly passed' >&2
             exit 1
           fi
+          if node dist/src/sync/markdown-to-hubdb.js --dry-run --module not-a-real-module; then
+            echo 'Malformed module scope unexpectedly passed' >&2
+            exit 1
+          fi
+          if SYNC_MODULE_SLUGS=', ,' node dist/src/sync/markdown-to-hubdb.js --dry-run; then
+            echo 'Empty module scope unexpectedly passed' >&2
+            exit 1
+          fi
+          node scripts/test-hubdb-draft-state.mjs
 
   validate:
     runs-on: ubuntu-latest
