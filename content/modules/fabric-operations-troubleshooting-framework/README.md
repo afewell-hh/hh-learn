@@ -79,7 +79,7 @@ On the released baseline, the VPC command prints nothing and the attachment quer
 
 If an attachment is present, read its `.spec.connection` and `.spec.subnet`, then compare the Connection with the server's real wiring and the subnet with the VPC spec. For a possible forwarding fault, check the server interface and a gateway ping **from that server**, as taught in Connectivity Validation. Running `ip link` on the lab host describes the host, not the nested `server-07` VM.
 
-Use Agent status and Grafana to inspect the relevant port. The Agent's `.status.state.interfaces` contains operational fields and counters; it has no `vlans` array in fabric v0.96.2. A quiet port or no error counter alone does not prove traffic is forwarding. When a student VPC is absent, do not expect a tenant interface or gateway to exist on the server.
+Use Agent status and Grafana to inspect the relevant port. The Agent's `.status.state.interfaces` contains operational fields and counters; the tested R0 and R1 Agent schemas have no `vlans` array there. A quiet port or no error counter alone does not prove traffic is forwarding. When a student VPC is absent, do not expect a tenant interface or gateway to exist on the server.
 
 For BGP context, read the Agent's `bgpNeighbors` and the **Hedgehog Fabric** dashboard. Fresh Prometheus samples may take a few minutes after boot. If a metric query returns no series, wait and repeat before treating it as a telemetry problem. In **Hedgehog Switch Interface Counters**, select the discovered switch and port; record the interface state and actual counter series. In **Hedgehog Fabric Logs**, select the switch and interpret each log line in context. Virtual switches do not provide physical temperature, fan, SFP or ASIC sensor evidence.
 
