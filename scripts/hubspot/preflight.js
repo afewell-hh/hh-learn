@@ -88,6 +88,9 @@ const req = https.request(options, (res) => {
       console.error('');
       console.error('Update scopes in HubSpot Private Apps settings or regenerate the token.');
       process.exit(1);
+    } else if (res.statusCode === 404) {
+      console.error(`❌ FAIL: HubDB table ${tableIdOrName} was not found`);
+      process.exit(1);
     } else {
       console.error(`❌ FAIL: Unexpected response`);
       console.error(`   Status: ${res.statusCode}`);

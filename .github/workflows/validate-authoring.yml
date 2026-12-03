@@ -23,7 +23,13 @@ jobs:
           node-version: '18'
       - run: npm ci --ignore-scripts
       - name: Exercise module sync without credentials or writes
-        run: npm run sync:content -- --dry-run --module=fabric-operations-diagnosis-lab
+        run: |
+          npm run sync:content -- --dry-run --module=fabric-operations-diagnosis-lab
+          test -f dist/package.json
+          if node dist/src/sync/markdown-to-hubdb.js --dry-run --module=not-a-real-module; then
+            echo 'Unknown module unexpectedly passed' >&2
+            exit 1
+          fi
 
   validate:
     runs-on: ubuntu-latest

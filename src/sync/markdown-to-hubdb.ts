@@ -111,6 +111,9 @@ async function retryWithBackoff<T>(
 
 async function syncModules(dryRun: boolean = false, selectedSlugs: string[] = []) {
   console.log('🔄 Starting module sync to HubDB...\n');
+  if (selectedSlugs.some(slug => !/^[a-z0-9-]+$/.test(slug))) {
+    throw new Error('Module slugs must contain only lowercase letters, digits, and hyphens');
+  }
 
   if (dryRun) {
     console.log('🧪 Dry run enabled — HubDB updates will be skipped.\n');
@@ -430,11 +433,8 @@ const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const selectedSlugs = [
   ...args.filter(arg => arg.startsWith('--module=')).map(arg => arg.slice('--module='.length)),
-  ...(process.env.SYNC_MODULE_SLUGS || '').split(',').filter(Boolean),
+  ...(process.env.SYNC_MODULE_SLUGS || '').split(',').map(slug => slug.trim()).filter(Boolean),
 ].map(slug => slug.trim());
-if (selectedSlugs.some(slug => !/^[a-z0-9-]+$/.test(slug))) {
-  throw new Error('Module slugs must contain only lowercase letters, digits, and hyphens');
-}
 
 // Run sync
 syncModules(dryRun, [...new Set(selectedSlugs)]).catch(err => {

@@ -50,7 +50,8 @@ For a bounded manual sync, dispatch that workflow with `module_slugs` set to a c
 
 Required repository secret: one of `HUBSPOT_PROJECT_ACCESS_TOKEN`, `HUBSPOT_API_TOKEN`, or `HUBSPOT_PRIVATE_APP_TOKEN`. `HUBDB_MODULES_TABLE_ID` is optional when the table is named `modules`.
 
-After updating secrets, trigger the workflow manually from the Actions tab to validate access.
+After configuring a HubSpot token, trigger the workflow manually from the Actions tab to validate access.
+If a selected module fails after another draft row was updated, the run fails before table publication; those draft changes remain unpublished until a later successful sync or manual cleanup.
 
 ## HubSpot Configuration Checklist
 1. **Create HubDB table** using the schema above and record its numeric ID.
