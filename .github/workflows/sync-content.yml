@@ -5,7 +5,12 @@ on:
     branches: [main]
     paths:
       - 'content/modules/**'
-  workflow_dispatch: # Allow manual trigger
+  workflow_dispatch:
+    inputs:
+      module_slugs:
+        description: 'Comma-separated module slugs to sync; blank syncs every module'
+        required: false
+        type: string
 
 jobs:
   sync:
@@ -15,7 +20,8 @@ jobs:
       HUBSPOT_PROJECT_ACCESS_TOKEN: ${{ secrets.HUBSPOT_PROJECT_ACCESS_TOKEN }}
       HUBSPOT_API_TOKEN: ${{ secrets.HUBSPOT_API_TOKEN }}
       HUBSPOT_PRIVATE_APP_TOKEN: ${{ secrets.HUBSPOT_PRIVATE_APP_TOKEN }}
-      HUBDB_MODULES_TABLE_ID: ${{ secrets.HUBDB_MODULES_TABLE_ID }}
+      HUBDB_MODULES_TABLE_ID: ${{ secrets.HUBDB_MODULES_TABLE_ID || 'modules' }}
+      SYNC_MODULE_SLUGS: ${{ inputs.module_slugs }}
 
     steps:
       - name: Checkout repository
@@ -40,7 +46,7 @@ jobs:
         if: success()
         run: |
           echo "✅ Content sync completed successfully!"
-          echo "Modules have been synced to HubDB table ${{ secrets.HUBDB_MODULES_TABLE_ID }}"
+          echo "Module sync completed for HubDB table $HUBDB_MODULES_TABLE_ID"
 
       - name: Report sync failure
         if: failure()

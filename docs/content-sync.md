@@ -41,14 +41,14 @@ Ensure the table uses `hs_path` for dynamic page routing when configuring the `/
 The script automatically:
 - Retries HubSpot API calls on 429/403 responses with exponential backoff.
 - Waits 1.5 seconds between modules to avoid Cloudflare throttling.
-- Publishes the HubDB table after successful writes and reports any failures without aborting the run.
+- Publishes the HubDB table after all selected module writes succeed; a failed module stops publication and fails the run.
 
 ## CI/CD Automation
 GitHub Actions workflow `.github/workflows/sync-content.yml` runs `npm run sync:content` on pushes to `main` that touch `content/modules/**`.
 
-Required repository secrets:
-- `HUBSPOT_PRIVATE_APP_TOKEN`
-- `HUBDB_MODULES_TABLE_ID`
+For a bounded manual sync, dispatch that workflow with `module_slugs` set to a comma-separated list of module folder names. A scoped run updates only those modules and never deletes other rows. The workflow resolves the table by its `modules` name when no numeric table ID secret is configured, and its preflight reads that exact table before writes.
+
+Required repository secret: one of `HUBSPOT_PROJECT_ACCESS_TOKEN`, `HUBSPOT_API_TOKEN`, or `HUBSPOT_PRIVATE_APP_TOKEN`. `HUBDB_MODULES_TABLE_ID` is optional when the table is named `modules`.
 
 After updating secrets, trigger the workflow manually from the Actions tab to validate access.
 

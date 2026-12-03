@@ -30,12 +30,16 @@ const tokenType = process.env.HUBSPOT_PROJECT_ACCESS_TOKEN ? 'Project Access Tok
 console.log(`🔍 Testing HubSpot API connectivity with ${tokenType}...`);
 console.log('');
 
-// Test a safe read-only endpoint that requires minimal scopes
-// Using HubDB tables list endpoint with limit=1 for minimal data transfer
+// Check the exact destination table before any sync writes.
+const tableIdOrName = process.env.HUBDB_MODULES_TABLE_ID;
+if (!tableIdOrName) {
+  console.error('❌ FAIL: HUBDB_MODULES_TABLE_ID is not set');
+  process.exit(1);
+}
 const options = {
   hostname: 'api.hubapi.com',
   port: 443,
-  path: '/cms/v3/hubdb/tables?limit=1',
+  path: `/cms/v3/hubdb/tables/${encodeURIComponent(tableIdOrName)}`,
   method: 'GET',
   headers: {
     'Authorization': `Bearer ${token}`,
