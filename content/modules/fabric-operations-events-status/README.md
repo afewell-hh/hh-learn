@@ -211,8 +211,8 @@ kubectl get agents
 
 ```
 NAME       ROLE          DESCR           APPLIED   APPLIEDG   CURRENTG   VERSION
-leaf-01    server-leaf   VS-01 MCLAG 1   2m        12         12         v0.96.2
-leaf-05    server-leaf   VS-05           1m        11         11         v0.96.2
+leaf-01    server-leaf   VS-01 ESLAG 1   2m        12         12         v0.144.1
+leaf-05    server-leaf   VS-05           1m        11         11         v0.144.1
 ```
 
 - **APPLIEDG == CURRENTG:** Config fully applied to this switch
@@ -269,9 +269,9 @@ kubectl get agents
 **Expected output:**
 ```
 NAME       ROLE          DESCR           APPLIED   APPLIEDG   CURRENTG   VERSION   REBOOTREQ
-leaf-01    server-leaf   VS-01 MCLAG 1   2m        10         10         v0.96.2
-leaf-02    server-leaf   VS-02 MCLAG 1   3m        10         10         v0.96.2
-spine-01   spine         VS-06           4m        8          8          v0.96.2
+leaf-01    server-leaf   VS-01 ESLAG 1   2m        10         10         v0.144.1
+leaf-02    server-leaf   VS-02 ESLAG 1   3m        10         10         v0.144.1
+spine-01   spine         VS-06           4m        8          8          v0.144.1
 ```
 
 > **Key columns:** `APPLIEDG` (applied generation) and `CURRENTG` (current generation) must be equal for config to be fully applied. If `APPLIEDG < CURRENTG`, the agent is still applying the latest configuration.
@@ -297,7 +297,7 @@ kubectl get agent leaf-01 -o jsonpath='{.status.lastHeartbeat}'
 
 # Agent version
 kubectl get agent leaf-01 -o jsonpath='{.status.version}'
-# Output: v0.87.4
+# Output: v0.144.1 (provisional until observed on the R2 image)
 ```
 
 **Interpretation:** Recent heartbeat (within last 2-3 minutes) means agent is connected and healthy.
@@ -493,7 +493,7 @@ kubectl apply -f attachment.yaml
 # 2. Confirm resource exists
 kubectl get vpcattachment
 # NAME           VPCSUBNET             CONNECTION                    NATIVEVLAN   AGE
-# vpc1-srv01     myvpc/default         server-01--mclag--leaf-01--leaf-02    false    15s
+# vpc1-srv01     myvpc/default         server-01--eslag--leaf-01--leaf-02    false    15s
 
 # 3. Monitor Agent convergence
 kubectl get agents
@@ -684,7 +684,7 @@ spec.subnets[0]: invalid CIDR notation "10.0.10.0/33"
 **Observed via `kubectl get agents`:**
 ```
 NAME       ROLE          DESCR   APPLIED   APPLIEDG   CURRENTG   VERSION
-leaf-03    server-leaf   VS-03   15m       8          12         v0.96.2
+leaf-03    server-leaf   VS-03   15m       8          12         v0.144.1
 ```
 
 `APPLIEDG (8) != CURRENTG (12)` — agent is stalled, not applying new config

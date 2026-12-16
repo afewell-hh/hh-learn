@@ -239,8 +239,8 @@ kubectl get agents
 
 ```
 NAME       ROLE          DESCR           APPLIED   APPLIEDG   CURRENTG   VERSION
-leaf-01    server-leaf   VS-01 MCLAG 1   2m        7          7          v0.96.2
-leaf-02    server-leaf   VS-02 MCLAG 1   2m        7          7          v0.96.2
+leaf-01    server-leaf   VS-01 ESLAG 1   2m        7          7          v0.144.1
+leaf-02    server-leaf   VS-02 ESLAG 1   2m        7          7          v0.144.1
 ...
 ```
 

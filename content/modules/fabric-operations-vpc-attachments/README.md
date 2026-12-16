@@ -14,7 +14,7 @@ tags:
   - attachments
   - provisioning
   - operations
-description: "Learn to connect servers to VPCs using VPCAttachments. Master MCLAG, ESLAG, Bundled, and Unbundled connection types with hands-on provisioning."
+description: "Learn to connect servers to VPCs using VPCAttachments. Master ESLAG, Bundled, and Unbundled connection types with hands-on provisioning."
 order: 202
 ---
 
@@ -35,7 +35,7 @@ In this module, you'll attach two server connections to the `webapp-prod` VPC yo
 By the end of this module, you will be able to:
 
 1. **Create VPCAttachments** - Connect servers to VPC subnets using YAML manifests
-2. **Distinguish connection types** - Explain MCLAG, ESLAG, Bundled, and Unbundled connections
+2. **Distinguish connection types** - Explain ESLAG, Bundled, and Unbundled connections
 3. **Validate attachment state** - Confirm the named attachments and affected Agent generations
 4. **Troubleshoot attachment issues** - Diagnose common VPCAttachment problems
 5. **Understand the three-tier hierarchy** - Recognize Wiring → VPC → VPCAttachment relationship
@@ -50,7 +50,7 @@ By the end of this module, you will be able to:
 
 ## Scenario: Completing the Connectivity Workflow
 
-The `webapp-prod` VPC exists, but its subnets are not yet attached to server connections. Your task: attach `server-01` (MCLAG connection) to the `web-servers` subnet for static addressing and `server-05` (ESLAG connection) to the `worker-nodes` subnet with DHCP enabled. This configures the fabric side; application traffic and a DHCP lease require separate server-side setup and checks.
+The `webapp-prod` VPC exists, but its subnets are not yet attached to server connections. Your task: attach `server-01` (ESLAG connection on leaf-01/leaf-02) to the `web-servers` subnet for static addressing and `server-05` (ESLAG connection on leaf-03/leaf-04) to the `worker-nodes` subnet with DHCP enabled. This configures the fabric side; application traffic and a DHCP lease require separate server-side setup and checks.
 
 > **Before You Begin the Lab**
 >
@@ -75,8 +75,8 @@ kubectl get switches
 Expected output (similar to):
 ```
 NAME       PROFILE   ROLE          DESCR           GROUPS        AGE
-leaf-01    vs        server-leaf   VS-01 MCLAG 1   ["mclag-1"]   2h
-leaf-02    vs        server-leaf   VS-02 MCLAG 1   ["mclag-1"]   2h
+leaf-01    vs        server-leaf   VS-01 ESLAG 1   ["eslag-2"]   2h
+leaf-02    vs        server-leaf   VS-02 ESLAG 1   ["eslag-2"]   2h
 leaf-03    vs        server-leaf   VS-03 ESLAG 1   ["eslag-1"]   2h
 leaf-04    vs        server-leaf   VS-04 ESLAG 1   ["eslag-1"]   2h
 leaf-05    vs        server-leaf   VS-05                         2h
@@ -93,8 +93,8 @@ kubectl get servers
 Expected output (similar to):
 ```
 NAME        TYPE   DESCR                        AGE
-server-01          S-01 MCLAG leaf-01 leaf-02   2h
-server-02          S-02 MCLAG leaf-01 leaf-02   2h
+server-01          S-01 ESLAG leaf-01 leaf-02   2h
+server-02          S-02 ESLAG leaf-01 leaf-02   2h
 server-03          S-03 Unbundled leaf-01       2h
 server-04          S-04 Bundled leaf-02         2h
 server-05          S-05 ESLAG leaf-03 leaf-04   2h
@@ -113,8 +113,8 @@ kubectl get connections | grep server-
 
 Expected output (similar to):
 ```
-server-01--mclag--leaf-01--leaf-02   mclag          2h
-server-02--mclag--leaf-01--leaf-02   mclag          2h
+server-01--eslag--leaf-01--leaf-02   eslag          2h
+server-02--eslag--leaf-01--leaf-02   eslag          2h
 server-03--unbundled--leaf-01        unbundled      2h
 server-04--bundled--leaf-02          bundled        2h
 server-05--eslag--leaf-03--leaf-04   eslag          2h
@@ -148,16 +148,16 @@ You should see the two subnets you created: `web-servers` (10.10.10.0/24) and `w
 **Identify target servers for attachment:**
 
 For this lab, you'll attach:
-- **server-01**: MCLAG connection to leaf-01 and leaf-02 → will attach to `web-servers` subnet (static IP)
+- **server-01**: ESLAG connection to leaf-01 and leaf-02 → will attach to `web-servers` subnet (static IP)
 - **server-05**: ESLAG connection to leaf-03 and leaf-04 → will attach to `worker-nodes` subnet (DHCP)
 
 **Success Criteria:**
 
 - ✅ Can list switches, servers, and connections
 - ✅ VPC `webapp-prod` exists with two subnets
-- ✅ Identified server-01 (MCLAG) and server-05 (ESLAG) connection types
+- ✅ Identified server-01 (ESLAG, leaf-01/02) and server-05 (ESLAG, leaf-03/04) connection types
 
-### Step 2: Create VPCAttachment for server-01 (MCLAG, Static IP)
+### Step 2: Create VPCAttachment for server-01 (ESLAG, Static IP)
 
 **Objective:** Bind server-01 to the web-servers subnet
 
@@ -171,7 +171,7 @@ metadata:
   name: server-01-web-servers
   namespace: default
 spec:
-  connection: server-01--mclag--leaf-01--leaf-02
+  connection: server-01--eslag--leaf-01--leaf-02
   subnet: webapp-prod/web-servers
 EOF
 ```
@@ -185,7 +185,7 @@ EOF
 
 **Key points about this attachment:**
 
-- **Connection type**: MCLAG (dual-homed to leaf-01 and leaf-02 for redundancy)
+- **Connection type**: ESLAG (dual-homed to leaf-01 and leaf-02 for redundancy)
 - **Subnet**: `web-servers` (IPv4 subnet without DHCP, for static IP assignment)
 - **Result**: VLAN 1010 will be configured on server-01's ports on both switches
 
@@ -216,11 +216,11 @@ Verify reconciliation by checking agent generation status (APPLIEDG should equal
 kubectl get agents
 ```
 
-Expected output once reconciliation is complete (leaf-01 and leaf-02 handle this MCLAG connection):
+Expected output once reconciliation is complete (leaf-01 and leaf-02 handle this ESLAG connection):
 ```
 NAME       ROLE          DESCR           APPLIED   APPLIEDG   CURRENTG   VERSION   REBOOTREQ
-leaf-01    server-leaf   VS-01 MCLAG 1   30s       <N>        <N>        v0.96.2
-leaf-02    server-leaf   VS-02 MCLAG 1   30s       <N>        <N>        v0.96.2
+leaf-01    server-leaf   VS-01 ESLAG 1   30s       <N>        <N>        v0.144.1
+leaf-02    server-leaf   VS-02 ESLAG 1   30s       <N>        <N>        v0.144.1
 ...
 ```
 
@@ -331,10 +331,10 @@ Note: VPCAttachment events do not appear in `kubectl get events` — agent gener
 Verify connection types match expectations:
 
 ```bash
-# Verify server-01 uses MCLAG
-kubectl get connection server-01--mclag--leaf-01--leaf-02 -o yaml | grep -A 5 "mclag:"
+# Verify server-01 uses ESLAG (leaf-01/leaf-02 pair)
+kubectl get connection server-01--eslag--leaf-01--leaf-02 -o yaml | grep -A 5 "eslag:"
 
-# Verify server-05 uses ESLAG
+# Verify server-05 uses ESLAG (leaf-03/leaf-04 pair)
 kubectl get connection server-05--eslag--leaf-03--leaf-04 -o yaml | grep -A 5 "eslag:"
 ```
 
@@ -343,29 +343,29 @@ kubectl get connection server-05--eslag--leaf-03--leaf-04 -o yaml | grep -A 5 "e
 - ✅ Both attachments appear in list
 - ✅ Agent APPLIEDG == CURRENTG (reconciliation complete)
 - ✅ Both `kubectl describe` reads show the intended connection and subnet; an empty Events section alone is inconclusive
-- ✅ Connection types confirmed (MCLAG vs ESLAG)
+- ✅ Connection types confirmed (ESLAG on both leaf pairs)
 
 ### Step 5: Understand Connection Type Impact
 
 **Objective:** Learn what happens on the switches for different connection types
 
-**Server-01 (MCLAG) Configuration:**
+**Server-01 (ESLAG, leaf-01/leaf-02) Configuration:**
 
-MCLAG (Multi-Chassis Link Aggregation) provides active-active redundancy:
+ESLAG provides active-active redundancy:
 
 - **Switches involved**: leaf-01 and leaf-02
 - **Redundancy**: If leaf-01 fails, server-01 stays connected via leaf-02
-- **Technology**: Proprietary MCLAG protocol coordinates both switches
+- **Technology**: EVPN multi-homing (the same mechanism as server-05, on a different leaf pair)
 - **Port configuration**: VLAN 1010 applied to both switch ports
 - **Active-Active**: Both links carry traffic simultaneously
 
-View the MCLAG connection details:
+View the ESLAG connection details:
 
 ```bash
-kubectl get connection server-01--mclag--leaf-01--leaf-02 -o yaml
+kubectl get connection server-01--eslag--leaf-01--leaf-02 -o yaml
 ```
 
-**Server-05 (ESLAG) Configuration:**
+**Server-05 (ESLAG, leaf-03/leaf-04) Configuration:**
 
 ESLAG (EVPN ESI LAG) provides standards-based multi-homing:
 
@@ -395,13 +395,13 @@ kubectl get connection server-05--eslag--leaf-03--leaf-04 -o yaml
 **From an operator perspective:**
 
 - VPCAttachment workflow is the same regardless of connection type
-- MCLAG vs ESLAG vs Bundled vs Unbundled differences are handled by the fabric
+- ESLAG vs Bundled vs Unbundled differences are handled by the fabric
 - You simply reference the connection name—the fabric does the rest
 
 **Success Criteria:**
 
-- ✅ Understand MCLAG provides dual-switch redundancy
-- ✅ Understand ESLAG provides standards-based multi-homing
+- ✅ Understand ESLAG provides dual-switch redundancy on both leaf pairs
+- ✅ Understand ESLAG is standards-based EVPN multi-homing
 - ✅ Can explain what VPCAttachment does on switches
 - ✅ Ready to attach more servers independently
 
@@ -417,7 +417,7 @@ This layer defines physical devices and their connections:
 
 - **Switch** - Physical switch in the fabric (e.g., leaf-01, spine-01)
 - **Server** - Physical server (e.g., server-01)
-- **Connection** - Server-to-switch wiring (e.g., server-01--mclag--leaf-01--leaf-02)
+- **Connection** - Server-to-switch wiring (e.g., server-01--eslag--leaf-01--leaf-02)
 
 **Layer 2: VPC (Virtual Networks)**
 
@@ -438,7 +438,7 @@ This layer bridges the two:
 Wiring Layer (Physical)
 ├─ Switch CRD ──────────► leaf-01
 ├─ Server CRD ──────────► server-01
-└─ Connection CRD ──────► server-01--mclag--leaf-01--leaf-02
+└─ Connection CRD ──────► server-01--eslag--leaf-01--leaf-02
                               ▼
                     VPCAttachment CRD
                               ▼
@@ -473,7 +473,7 @@ spec:
 
 - **metadata.name**: Choose a descriptive name like `webapp-frontend-server-01`
 - **metadata.namespace**: Usually `default` (matches VPC namespace)
-- **spec.connection**: MUST be the exact Connection CRD name (e.g., `server-01--mclag--leaf-01--leaf-02`)
+- **spec.connection**: MUST be the exact Connection CRD name (e.g., `server-01--eslag--leaf-01--leaf-02`)
 - **spec.subnet**: Format is `<vpc-name>/<subnet-name>` (e.g., `webapp-prod/web-servers`)
 
 **Status Fields:**
@@ -485,35 +485,36 @@ VPCAttachment status is minimal — the Events section in `kubectl describe` is 
 kubectl get agents
 ```
 
-If APPLIEDG lags behind CURRENTG, reconciliation is still in progress. Once they match, the configuration has been applied to the switches. For a specific attachment, check which switches serve its connection (e.g., leaf-01 and leaf-02 for MCLAG, leaf-03 and leaf-04 for ESLAG) and verify those agents have converged.
+If APPLIEDG lags behind CURRENTG, reconciliation is still in progress. Once they match, the configuration has been applied to the switches. For a specific attachment, check which switches serve its connection (e.g., leaf-01 and leaf-02 for server-01, leaf-03 and leaf-04 for server-05) and verify those agents have converged.
 
 ### Connection Types and VPCAttachments
 
 When you create a VPCAttachment, the connection type determines how the fabric configures redundancy and bandwidth. As an operator, you reference the connection name—the fabric handles the complexity.
 
-#### MCLAG (Multi-Chassis Link Aggregation)
+#### ESLAG (Ethernet Segment LAG / EVPN Multi-homing)
 
 **What it is:**
 
-MCLAG dual-homes a server to two switches using traditional MCLAG protocol.
+ESLAG dual-homes a server to two switches using standards-based EVPN. In this course topology, both server leaf pairs (leaf-01/leaf-02 and leaf-03/leaf-04) use ESLAG; Hedgehog Fabric 26.05 no longer supports the older MCLAG connection type.
 
 **Characteristics:**
 
-- **Redundancy**: Active-active to two switches (e.g., leaf-01 + leaf-02)
+- **Redundancy**: Active-active to two switches (e.g., leaf-01 + leaf-02, or leaf-03 + leaf-04)
+- **Standards-based**: EVPN RFC 7432 (not proprietary)
 - **Bandwidth**: Aggregated bandwidth across two links
 - **Failure handling**: If one switch fails, server stays connected
-- **Technology**: Proprietary MCLAG protocol
+- **ESI**: Uses Ethernet Segment Identifier for EVPN coordination
 
-**Connection CRD Example:**
+**Connection CRD Example (server-01):**
 
 ```yaml
 apiVersion: wiring.githedgehog.com/v1beta1
 kind: Connection
 metadata:
-  name: server-01--mclag--leaf-01--leaf-02
+  name: server-01--eslag--leaf-01--leaf-02
   namespace: default
 spec:
-  mclag:
+  eslag:
     links:
       - server:
           port: server-01/enp2s1
@@ -525,13 +526,15 @@ spec:
           port: leaf-02/E1/5
 ```
 
+<!-- TODO(R2): confirm leaf-01/leaf-02 port numbers against the labapp #601 wiring file; ports above are carried over from the R1 MCLAG connection. -->
+
 **When to use:**
 
 - High-availability servers requiring dual-homed redundancy
 - Web servers, API servers, databases
 - Any server where uptime is critical
 
-**VPCAttachment for MCLAG:**
+**VPCAttachment for ESLAG (server-01):**
 
 ```yaml
 apiVersion: vpc.githedgehog.com/v1beta1
@@ -539,27 +542,13 @@ kind: VPCAttachment
 metadata:
   name: server-01-web-servers
 spec:
-  connection: server-01--mclag--leaf-01--leaf-02
+  connection: server-01--eslag--leaf-01--leaf-02
   subnet: webapp-prod/web-servers
 ```
 
 From your perspective as an operator, the VPCAttachment is simple. The fabric automatically configures both switches.
 
-#### ESLAG (Ethernet Segment LAG / EVPN Multi-homing)
-
-**What it is:**
-
-ESLAG dual-homes a server to two switches using standards-based EVPN.
-
-**Characteristics:**
-
-- **Redundancy**: Active-active to two switches (e.g., leaf-03 + leaf-04)
-- **Standards-based**: EVPN RFC 7432 (not proprietary)
-- **Bandwidth**: Aggregated bandwidth across two links
-- **Scalability**: Can extend to more than 2 switches (future capability)
-- **ESI**: Uses Ethernet Segment Identifier for EVPN coordination
-
-**Connection CRD Example:**
+**Connection CRD Example (server-05):**
 
 ```yaml
 apiVersion: wiring.githedgehog.com/v1beta1
@@ -598,7 +587,7 @@ spec:
   subnet: webapp-prod/worker-nodes
 ```
 
-Like MCLAG, the VPCAttachment syntax is identical—the fabric handles the EVPN complexity.
+The VPCAttachment syntax is identical for both ESLAG pairs—only the connection name differs.
 
 #### Bundled (Port Channel / LAG)
 
@@ -705,8 +694,8 @@ spec:
 
 ```
 Do you need switch redundancy?
-├─ YES → Do you have MCLAG or ESLAG pair available?
-│        ├─ MCLAG pair (leaf-01/02) → Use MCLAG
+├─ YES → Do you have an ESLAG pair available?
+│        ├─ ESLAG pair (leaf-01/02) → Use ESLAG
 │        └─ ESLAG pair (leaf-03/04) → Use ESLAG
 │
 └─ NO  → Do you need bandwidth aggregation?
@@ -723,13 +712,13 @@ Do you need switch redundancy?
    - Detects your `kubectl apply` or GitOps sync
 
 2. **Validates references**
-   - Does the Connection exist? (`server-01--mclag--leaf-01--leaf-02`)
+   - Does the Connection exist? (`server-01--eslag--leaf-01--leaf-02`)
    - Does the VPC and subnet exist? (`webapp-prod/web-servers`)
 
 3. **Identifies switches**
    - Which switches serve this connection?
-   - For MCLAG: leaf-01 and leaf-02
-   - For ESLAG: leaf-03 and leaf-04
+   - For server-01 (ESLAG): leaf-01 and leaf-02
+   - For server-05 (ESLAG): leaf-03 and leaf-04
 
 4. **Computes configuration**
    - VLAN on server-facing ports (e.g., VLAN 1010)
@@ -763,7 +752,7 @@ kind: VPCAttachment
 metadata:
   name: server-01-web-servers
 spec:
-  connection: server-01--mclag--leaf-01--leaf-02
+  connection: server-01--eslag--leaf-01--leaf-02
   subnet: webapp-prod/web-servers
 ```
 
@@ -783,7 +772,7 @@ kind: VPCAttachment
 metadata:
   name: server-01-web-servers
 spec:
-  connection: server-01--mclag--leaf-01--leaf-02
+  connection: server-01--eslag--leaf-01--leaf-02
   subnet: webapp-prod/web-servers
 ---
 # Attachment 2: server-01 to worker-nodes subnet
@@ -792,7 +781,7 @@ kind: VPCAttachment
 metadata:
   name: server-01-workers
 spec:
-  connection: server-01--mclag--leaf-01--leaf-02
+  connection: server-01--eslag--leaf-01--leaf-02
   subnet: webapp-prod/worker-nodes
 ```
 
@@ -832,13 +821,13 @@ When using multiple attachments, configure VLAN subinterfaces on the server OS:
 kubectl get connections | grep server-01
 
 # Expected output:
-# server-01--mclag--leaf-01--leaf-02   2h
+# server-01--eslag--leaf-01--leaf-02   2h
 
 # Update your VPCAttachment YAML with exact connection name
 # Wrong:
 #   connection: server-01
 # Correct:
-#   connection: server-01--mclag--leaf-01--leaf-02
+#   connection: server-01--eslag--leaf-01--leaf-02
 
 # Reapply:
 kubectl apply -f server-01-attachment.yaml
@@ -888,7 +877,7 @@ kubectl apply -f server-01-attachment.yaml
 kubectl describe vpcattachment server-01-web-servers
 
 # Step 1b: Verify agent generation counters converged (APPLIEDG == CURRENTG)
-# leaf-01 and leaf-02 handle MCLAG connections
+# leaf-01 and leaf-02 handle server-01's ESLAG connection
 kubectl get agents
 
 # Step 2: Check server OS network configuration
@@ -1111,7 +1100,7 @@ kubectl get agents --watch
 - [Hedgehog VPCAttachment Documentation](https://docs.hedgehog.io/)
 - [Hedgehog Fabric Architecture](https://docs.hedgehog.io/)
 - [EVPN VXLAN Overview](https://datatracker.ietf.org/doc/html/rfc7432)
-- [Understanding MCLAG](https://en.wikipedia.org/wiki/Multi-chassis_link_aggregation_group)
+- [EVPN multihoming (RFC 7432)](https://www.rfc-editor.org/rfc/rfc7432)
 
 ---
 

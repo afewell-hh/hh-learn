@@ -85,7 +85,7 @@ kubectl get vpcattachments
 Expected output (similar to):
 ```
 NAME                     VPCSUBNET                  CONNECTION                           NATIVEVLAN   AGE
-server-01-web-servers    webapp-prod/web-servers    server-01--mclag--leaf-01--leaf-02                15m
+server-01-web-servers    webapp-prod/web-servers    server-01--eslag--leaf-01--leaf-02                15m
 server-05-worker-nodes   webapp-prod/worker-nodes   server-05--eslag--leaf-03--leaf-04                12m
 ```
 
@@ -187,14 +187,14 @@ Expected output:
 Describe both VPCAttachments to review their status:
 
 ```bash
-# Check server-01 attachment (MCLAG, static IP subnet)
+# Check server-01 attachment (ESLAG on leaf-01/leaf-02, static IP subnet)
 kubectl describe vpcattachment server-01-web-servers
 ```
 
 **Key items to verify:**
 
 - **Spec section**:
-  - Connection: `server-01--mclag--leaf-01--leaf-02` (correct connection reference)
+  - Connection: `server-01--eslag--leaf-01--leaf-02` (correct connection reference)
   - Subnet: `webapp-prod/web-servers` (correct VPC/subnet format)
 
 - **Events section**: Note — VPCAttachment operations do not emit Kubernetes events. The Events section of `kubectl describe vpcattachment` will be empty — this is normal.
@@ -217,7 +217,7 @@ Verify connection references are correct:
 
 ```bash
 # Verify server-01 connection exists and matches
-kubectl get connection server-01--mclag--leaf-01--leaf-02
+kubectl get connection server-01--eslag--leaf-01--leaf-02
 
 # Verify server-05 connection exists and matches
 kubectl get connection server-05--eslag--leaf-03--leaf-04
@@ -230,7 +230,7 @@ Expected output for each: Connection details showing the server-to-switch wiring
 - ✅ Both attachments show correct spec (connection and subnet references)
 - ✅ Agent APPLIEDG == CURRENTG (configuration applied to switches)
 - ✅ No error shown in kubectl describe
-- ✅ Connection references match expected values (MCLAG for server-01, ESLAG for server-05)
+- ✅ Connection references match expected values (ESLAG on leaf-01/leaf-02 for server-01, ESLAG on leaf-03/leaf-04 for server-05)
 
 ### Step 4: Inspect Agent CRDs (Switch-Level Validation)
 
@@ -242,7 +242,7 @@ Agent CRDs are the **source of truth** for switch state. Each switch has an Agen
 
 **Identify switches involved in connections:**
 
-- **server-01** (MCLAG): Connected to `leaf-01` and `leaf-02`
+- **server-01** (ESLAG): Connected to `leaf-01` and `leaf-02`
 - **server-05** (ESLAG): Connected to `leaf-03` and `leaf-04`
 
 List all switches:
@@ -493,10 +493,10 @@ kubectl get agents
 Example output (all converged):
 ```
 NAME       ROLE          DESCR           APPLIED   APPLIEDG   CURRENTG   VERSION   REBOOTREQ
-leaf-01    server-leaf   VS-01 MCLAG 1   30s       9          9          v0.96.2
-leaf-02    server-leaf   VS-02 MCLAG 1   29s       9          9          v0.96.2
-leaf-03    server-leaf   VS-03 ESLAG 1   28s       7          7          v0.96.2
-leaf-04    server-leaf   VS-04 ESLAG 1   27s       7          7          v0.96.2
+leaf-01    server-leaf   VS-01 ESLAG 1   30s       9          9          v0.144.1
+leaf-02    server-leaf   VS-02 ESLAG 1   29s       9          9          v0.144.1
+leaf-03    server-leaf   VS-03 ESLAG 1   28s       7          7          v0.144.1
+leaf-04    server-leaf   VS-04 ESLAG 1   27s       7          7          v0.144.1
 ...
 ```
 
@@ -678,13 +678,13 @@ kubectl apply -f webapp-prod-vpc.yaml
 kubectl get connections | grep server-01
 
 # Expected output:
-# server-01--mclag--leaf-01--leaf-02   2h
+# server-01--eslag--leaf-01--leaf-02   2h
 
 # Update VPCAttachment YAML with full connection name
 # Wrong:
 #   connection: server-01
 # Correct:
-#   connection: server-01--mclag--leaf-01--leaf-02
+#   connection: server-01--eslag--leaf-01--leaf-02
 
 # Reapply:
 kubectl apply -f server-01-attachment.yaml
