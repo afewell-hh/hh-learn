@@ -13,7 +13,7 @@ tags:
   - grafana
   - dashboards
   - observability
-description: "Tour the six released R0 dashboards, interpret real switch signals, and recognize virtual-hardware and fresh-history limits."
+description: "Tour the six lab dashboards, interpret real switch signals, and recognize virtual-hardware and fresh-history limits."
 order: 302
 ---
 
@@ -21,7 +21,7 @@ order: 302
 
 ## Introduction
 
-Grafana turns Prometheus metrics and Loki logs into views you can inspect quickly. The released R0 VM contains six course dashboards. A dashboard is a way to ask questions about the fabric; a green cell or an empty panel is not, by itself, proof that a server can forward traffic.
+Grafana turns Prometheus metrics and Loki logs into views you can inspect quickly. The tested R0 and R1 VMs contain six course dashboards. A dashboard is a way to ask questions about the fabric; a green cell or an empty panel is not, by itself, proof that a server can forward traffic.
 
 The lab uses **virtual switches**. Some dashboards were designed for physical hardware and can show `No data` or `N/A` for sensors or ASIC limits. A new VM also lacks a full day of useful switch history. Record those limits honestly instead of treating them as lab failures.
 
@@ -36,7 +36,7 @@ After this module, you can:
 
 ## Prerequisites and access
 
-Start the released R0 lab VM and let its fabric and telemetry settle. Open `http://YOUR_VM_IP:3000` in your browser, replacing `YOUR_VM_IP` with the lab VM address from the access lesson. Sign in with the course Grafana login `admin` / `admin`. This is a read-only tour; it does not require a student VPC or attachment.
+Start the lab VM from the Access lesson and let its fabric and telemetry settle. Open `http://YOUR_VM_IP:3000` in your browser, replacing `YOUR_VM_IP` with the lab VM address from the access lesson. Sign in with the course Grafana login `admin` / `admin`. This is a read-only tour; it does not require a student VPC or attachment.
 
 The shipped dashboards are:
 

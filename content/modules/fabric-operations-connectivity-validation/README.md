@@ -341,7 +341,7 @@ ping -c 3 10.10.20.1
 
 **Optional VLAB gateway check (server-01):**
 
-After creating `webapp-prod` and its `server-01-web-servers` attachment, open the nested server from the lab VM with `cd ~/hhfab && hhfab vlab ssh --name server-01`. Run the following once per server boot inside that server. Check the interface names first; the released R0 image uses `enp2s1` and `enp2s2`. If the bond already exists, skip the setup and rerun only the ping. Choose another unused address in `10.10.10.0/24` if `10.10.10.10` is already assigned. The attachment uses an 802.3ad bond and tagged VLAN 1010. This configuration disappears when the nested server restarts and does not change the saved image.
+After creating `webapp-prod` and its `server-01-web-servers` attachment, open the nested server from the lab VM with `cd ~/hhfab && hhfab vlab ssh --name server-01`. Run the following once per server boot inside that server. Check the interface names first; the tested R0 and R1 images use `enp2s1` and `enp2s2`. If the bond already exists, skip the setup and rerun only the ping. Choose another unused address in `10.10.10.0/24` if `10.10.10.10` is already assigned. The attachment uses an 802.3ad bond and tagged VLAN 1010. This configuration disappears when the nested server restarts and does not change the saved image.
 
 ```bash
 ip -br link
@@ -360,7 +360,7 @@ sleep 10 # Allow LACP negotiation with the leaf pair
 ping -n -c 3 -W 2 10.10.10.1
 ```
 
-The released R0 image passed this gateway ping. This optional check does not test DHCP. For the course checks, also verify the VPC and attachments exist and the relevant Agents show `APPLIEDG == CURRENTG`, as described in Step 4; an empty Kubernetes Events section is normal for these objects.
+The tested R0 and R1 images passed this gateway ping. This optional check does not test DHCP. For the course checks, also verify the VPC and attachments exist and the relevant Agents show `APPLIEDG == CURRENTG`, as described in Step 4; an empty Kubernetes Events section is normal for these objects.
 
 **Validation checklist summary:**
 

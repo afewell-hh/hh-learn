@@ -14,7 +14,7 @@ tags:
   - prometheus
   - observability
   - metrics
-description: "Trace switch metrics into Prometheus and query live fabric series in the released R0 lab."
+description: "Trace switch metrics into Prometheus and query live fabric series in the released lab."
 order: 301
 ---
 
@@ -22,12 +22,12 @@ order: 301
 
 ## Introduction
 
-The released R0 lab includes a virtual Hedgehog fabric and a management cluster with Prometheus, Grafana and Loki. Switch telemetry helps you observe BGP state, interface traffic and errors over time. This module uses Prometheus directly so you can tell a fresh metric sample from a dashboard picture.
+The tested R0 and R1 labs include a virtual Hedgehog fabric and a management cluster with Prometheus, Grafana and Loki. Switch telemetry helps you observe BGP state, interface traffic and errors over time. This module uses Prometheus directly so you can tell a fresh metric sample from a dashboard picture.
 
 On this image, switch Alloy sends metrics by **remote write** to the lab endpoint, which delivers them to Prometheus. Grafana reads Prometheus. Logs go to Loki. The Prometheus **Targets** page lists jobs that Prometheus scrapes; a remote-write sender is not a scrape target. The old instruction to find an UP `fabric-proxy` target is therefore invalid even when switch metrics are healthy.
 
 ```text
-Virtual switches: Fabric Agent metrics → Alloy → R0 remote-write endpoint
+Virtual switches: Fabric Agent metrics → Alloy → lab remote-write endpoint
                                                ↓
 Management cluster:                         Prometheus → Grafana
 Virtual-switch logs: Alloy → Loki ───────────────────────→ Grafana
@@ -47,7 +47,7 @@ After this module, you can:
 
 ## Prerequisites
 
-Start the released R0 lab VM and wait for its VLAB to become ready. Use `kubectl` as `ubuntu` on the VM; open browser URLs from your own browser. This module does not require a student VPC or attachment. A fresh VM may take several minutes to populate switch metrics. If your browser cannot reach the Prometheus port, check the access lesson's VM IP and firewall instructions before interpreting a blank page as missing telemetry.
+Start the lab VM from the Access lesson and wait for its VLAB to become ready. Use `kubectl` as `ubuntu` on the VM; open browser URLs from your own browser. This module does not require a student VPC or attachment. A fresh VM may take several minutes to populate switch metrics. If your browser cannot reach the Prometheus port, check the access lesson's VM IP and firewall instructions before interpreting a blank page as missing telemetry.
 
 ## Lab: inspect live switch metrics
 
@@ -73,9 +73,9 @@ fabric_agent_interface_in_utilization{hostname="leaf-01"}
 count by (hostname) (fabric_agent_interface_in_utilization)
 ```
 
-The first query lists interface utilization gauges. The second narrows to one switch. The third groups the observed series by `hostname`; on a converged R0 lab you should find the expected virtual-switch names, including `leaf-01`, `leaf-02`, `leaf-03`, `leaf-04`, `leaf-05`, `spine-01` and `spine-02`. Values near zero are normal on idle lab interfaces. Record the query time, one actual hostname/interface label pair and its value. Do not copy the example names as evidence if your result differs.
+The first query lists interface utilization gauges. The second narrows to one switch. The third groups the observed series by `hostname`; on a converged R0 or R1 lab you should find the expected virtual-switch names, including `leaf-01`, `leaf-02`, `leaf-03`, `leaf-04`, `leaf-05`, `spine-01` and `spine-02`. Values near zero are normal on idle lab interfaces. Record the query time, one actual hostname/interface label pair and its value. Do not copy the example names as evidence if your result differs.
 
-If there is no result just after boot, wait a few minutes and repeat once. The R0 release manifest enables Fabric Agent and Unix metrics with a 60-second collection interval, but transport and startup add delay. A missing sample at one instant does not identify which component failed.
+If there is no result just after boot, wait a few minutes and repeat once. The tested R0 and R1 images enable Fabric Agent and Unix metrics with a 60-second collection interval, but transport and startup add delay. A missing sample at one instant does not identify which component failed.
 
 ### Task 3: Read BGP state after convergence
 
