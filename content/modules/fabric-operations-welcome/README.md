@@ -99,7 +99,7 @@ Hedgehog uses **Custom Resource Definitions (CRDs)** to represent network concep
 Wiring Layer (Physical)
 ├─ Switch: Physical switch in the fabric
 ├─ Server: Physical server connected to switches
-└─ Connection: How servers connect to switches (MCLAG, ESLAG, etc.)
+└─ Connection: How servers connect to switches (ESLAG, Bundled, etc.)
 
 VPC Layer (Virtual Networks)
 ├─ VPC: Virtual Private Cloud with isolated subnets
@@ -217,12 +217,12 @@ kubectl get pods -n fab
 kubectl get switches
 ```
 
-**Expected output:**
+**Expected output** (⚠️ unverified illustrative expectation for the R2 / Fabric v0.144.1 image; not yet observed on an R2 clone. Group and DESCR values follow labapp #601 wiring; AGE is a placeholder):
 
 ```
 NAME       PROFILE   ROLE          DESCR           GROUPS        AGE
-leaf-01    vs        server-leaf   VS-01 MCLAG 1   ["mclag-1"]   11h
-leaf-02    vs        server-leaf   VS-02 MCLAG 1   ["mclag-1"]   11h
+leaf-01    vs        server-leaf   VS-01 ESLAG 2   ["eslag-2"]   11h
+leaf-02    vs        server-leaf   VS-02 ESLAG 2   ["eslag-2"]   11h
 leaf-03    vs        server-leaf   VS-03 ESLAG 1   ["eslag-1"]   11h
 leaf-04    vs        server-leaf   VS-04 ESLAG 1   ["eslag-1"]   11h
 leaf-05    vs        server-leaf   VS-05                         11h
@@ -246,8 +246,8 @@ kubectl get servers
 
 ```
 NAME        TYPE   DESCR                        AGE
-server-01          S-01 MCLAG leaf-01 leaf-02   11h
-server-02          S-02 MCLAG leaf-01 leaf-02   11h
+server-01          S-01 ESLAG leaf-01 leaf-02   11h
+server-02          S-02 ESLAG leaf-01 leaf-02   11h
 server-03          S-03 Unbundled leaf-01       11h
 server-04          S-04 Bundled leaf-02         11h
 server-05          S-05 ESLAG leaf-03 leaf-04   11h
@@ -260,7 +260,7 @@ server-10          S-10 Bundled leaf-05         11h
 
 **Count the servers:** \_\_\_\_\_\_\_ (Answer: 10)
 
-**Note:** The DESCR column shows how each server connects to the fabric—MCLAG, ESLAG, Bundled, or Unbundled.
+**Note:** The DESCR column shows how each server connects to the fabric—ESLAG, Bundled, or Unbundled.
 
 ```bash
 # View connections (how servers connect to switches)
@@ -269,8 +269,7 @@ kubectl get connections
 
 **Expected output shows various connection types:**
 
-- MCLAG (multi-chassis link aggregation)
-- ESLAG (EVPN-based ESI LAG)
+- ESLAG (EVPN-based ESI LAG), used for both server-leaf pairs in this lab
 - Bundled (port channel to single switch)
 - Unbundled (single link)
 - Fabric (spine-to-leaf interconnects)
@@ -299,8 +298,8 @@ kubectl describe switch leaf-01
 The output contains many fields. Focus on these key ones:
 
 - **Role:** Shows the switch's function (server-leaf or spine)
-- **Groups:** Shows redundancy groups (e.g., mclag-1 means paired with leaf-02)
-- **Redundancy:** Shows the redundancy type (mclag, eslag, or none)
+- **Groups:** Shows redundancy groups (e.g., leaf-01 and leaf-02 both list `eslag-2`, meaning they form one ESLAG pair)
+- **Redundancy:** Shows the redundancy type (eslag or none)
 - **ASN:** The switch's BGP autonomous system number
 - **Profile:** vs (virtual switch in this lab)
 
@@ -309,7 +308,7 @@ The output contains many fields. Focus on these key ones:
 **Questions to answer:**
 
 1. What is the role of leaf-01? \_\_\_\_\_\_\_ (Answer: server-leaf)
-2. Is leaf-01 part of a redundancy group? \_\_\_\_\_\_\_ (Answer: Yes, mclag-1)
+2. Is leaf-01 part of a redundancy group? \_\_\_\_\_\_\_ (Answer: Yes, an ESLAG group shared with leaf-02, group `eslag-2`)
 
 ```bash
 # Inspect server-01
@@ -319,7 +318,7 @@ kubectl describe server server-01
 **Look for:**
 
 - **Description:** Shows which switches it connects to
-- **Connection type:** MCLAG, ESLAG, etc.
+- **Connection type:** ESLAG, Bundled, Unbundled, etc.
 
 **Success Criteria:**
 
@@ -508,7 +507,7 @@ Based on what you explored in the lab, how many total switches are in the vlab e
 
 - ✅ Uses `kubectl describe server server-05` or equivalent
 - ✅ Correctly identifies the connected switches from the description
-- ✅ Can explain whether it's MCLAG, ESLAG, or another connection type
+- ✅ Can explain whether it's ESLAG, Bundled, or another connection type
 
 **Expected Process:**
 
@@ -532,7 +531,7 @@ kubectl describe server server-05
   - Inspect: `kubectl describe server <name>`
 - **Connection** - Physical and logical connections between devices
   - View: `kubectl get connections`
-  - Shows MCLAG, ESLAG, bundled, unbundled, fabric types
+  - Shows ESLAG, bundled, unbundled, fabric types
 
 ### kubectl Commands Reference
 

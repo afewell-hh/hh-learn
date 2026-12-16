@@ -223,17 +223,17 @@ kubectl get connections -A
 kubectl get vpcattachments -A
 ```
 
-**Expected output - Switches:**
+**Expected output - Switches** (⚠️ unverified illustrative expectation for the R2 / Fabric v0.144.1 image; not yet observed on an R2 clone; ages and VERSION are placeholders):
 
 ```
 NAMESPACE   NAME       ROLE          DESCR           APPLIED   VERSION
-default     leaf-01    server-leaf   VS-01 MCLAG 1   2m        v0.96.2
-default     leaf-02    server-leaf   VS-02 MCLAG 1   3m        v0.96.2
-default     leaf-03    server-leaf   VS-03 ESLAG 1   2m        v0.96.2
-default     leaf-04    server-leaf   VS-04 ESLAG 1   3m        v0.96.2
-default     leaf-05    server-leaf   VS-05           5m        v0.96.2
-default     spine-01   spine         VS-06           4m        v0.96.2
-default     spine-02   spine         VS-07           3m        v0.96.2
+default     leaf-01    server-leaf   VS-01 ESLAG 2   2m        v0.144.1
+default     leaf-02    server-leaf   VS-02 ESLAG 2   3m        v0.144.1
+default     leaf-03    server-leaf   VS-03 ESLAG 1   2m        v0.144.1
+default     leaf-04    server-leaf   VS-04 ESLAG 1   3m        v0.144.1
+default     leaf-05    server-leaf   VS-05           5m        v0.144.1
+default     spine-01   spine         VS-06           4m        v0.144.1
+default     spine-02   spine         VS-07           3m        v0.144.1
 ```
 
 **What this tells you:**
@@ -246,9 +246,8 @@ default     spine-02   spine         VS-07           3m        v0.96.2
 
 ```
 NAME                                 TYPE           AGE
-leaf-01--mclag-domain--leaf-02       mclag-domain   2h
-server-01--mclag--leaf-01--leaf-02   mclag          2h
-server-02--mclag--leaf-01--leaf-02   mclag          2h
+server-01--eslag--leaf-01--leaf-02   eslag          2h
+server-02--eslag--leaf-01--leaf-02   eslag          2h
 server-03--unbundled--leaf-01        unbundled      2h
 server-04--bundled--leaf-02          bundled        2h
 ...
@@ -256,14 +255,14 @@ server-04--bundled--leaf-02          bundled        2h
 
 **What this tells you:**
 - 🔍 Connection names are self-documenting: `server--type--switches`
-- 🔍 Types include mclag (dual-homed), eslag, bundled (port-channel), unbundled (single link)
+- 🔍 Types include eslag (dual-homed), bundled (port-channel), unbundled (single link)
 - 🔍 Connections are pre-configured during fabric installation (Day 1, not Day 2)
 
 **Validation exercise:**
 
 Run the commands above and answer:
 - How many spine switches are in the fabric? (Expected: 2)
-- What connection type is used by server-01? (Expected: mclag)
+- What connection type is used by server-01? (Expected: eslag)
 
 ---
 

@@ -377,7 +377,7 @@ You'll make **design decisions** (not just follow templates). Which subnet size?
 
 **What You'll Learn:**
 - VPCAttachment CRD (binding servers to VPC subnets)
-- Connection types (MCLAG, ESLAG, unbundled, bundled)
+- Connection types (ESLAG, unbundled, bundled)
 - Subnet selection for attachments
 - Server inventory review (which servers are available?)
 - Native vs tagged VLAN configuration
