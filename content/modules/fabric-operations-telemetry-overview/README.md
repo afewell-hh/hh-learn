@@ -14,7 +14,7 @@ tags:
   - prometheus
   - observability
   - metrics
-description: "Trace switch metrics into Prometheus and query live fabric series in the released lab."
+description: "Trace switch metrics into Prometheus and query live fabric series in the tested lab."
 order: 301
 ---
 

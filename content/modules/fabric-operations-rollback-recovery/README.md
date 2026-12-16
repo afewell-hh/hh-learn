@@ -25,6 +25,8 @@ A GitOps rollback is a new commit that undoes an earlier change while preserving
 
 The tested R0 and R1 VMs have the `student/hedgehog-config` repository in Gitea and an ArgoCD application named `hedgehog-config` that reads its `active/` directory. The example `webapp-vpc` and commit `a1b2c3d` are not seeded. You will use the commit hash Git gives you, never a placeholder.
 
+The practice VPC name `r0-revert` is historical; use that name unchanged on R1.
+
 ### Learning objectives
 
 After this module, you can:
