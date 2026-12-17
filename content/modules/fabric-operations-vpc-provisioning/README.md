@@ -235,12 +235,12 @@ Check the seven Agents before the VPC is attached to any server:
 kubectl get agents
 ```
 
-**Expected output (generation numbers vary; equality shows current switch specs are applied):**
+**Expected output (generation numbers vary; equality shows current switch specs are applied).** ⚠️ Unverified illustrative expectation for the R2 / Fabric v0.144.1 image; not yet observed on an R2 clone. Generation numbers, ages and VERSION are placeholders:
 
 ```
 NAME       ROLE          DESCR           APPLIED   APPLIEDG   CURRENTG   VERSION
-leaf-01    server-leaf   VS-01 MCLAG 1   2m        7          7          v0.96.2
-leaf-02    server-leaf   VS-02 MCLAG 1   2m        7          7          v0.96.2
+leaf-01    server-leaf   VS-01 ESLAG 2   2m        7          7          v0.144.1
+leaf-02    server-leaf   VS-02 ESLAG 2   2m        7          7          v0.144.1
 ...
 ```
 

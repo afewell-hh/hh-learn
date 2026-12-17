@@ -165,6 +165,7 @@ Full example: see `docs/templates/module-README-template.md`.
 - Code blocks: always set a language (e.g., `bash`, `yaml`, `json`)
 - Links: prefer official docs and canonical references
 - When a lab shows command output from a particular VM release, label the sample release and tell learners to compare the live fields that matter; avoid making a sample version number a required result.
+- For a proposed VM release, mark edited command output as unverified until it is captured from a fresh clone of that release.
 
 ## Media (Video & Images)
 - Images: standard Markdown `![alt](path)`; keep alt text meaningful

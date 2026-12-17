@@ -339,12 +339,13 @@ kubectl get vpc test-vpc
 kubectl get agents
 
 # Expected baseline: APPLIEDG == CURRENTG for all seven Agents.
+# (UNVERIFIED illustrative expectation for R2 / v0.144.1; placeholder values, not observed)
 # NAME       ROLE          DESCR           APPLIED   APPLIEDG   CURRENTG   VERSION
-# leaf-01    server-leaf   VS-01 MCLAG 1   2m        6          6          v0.96.2
+# leaf-01    server-leaf   VS-01 ESLAG 2   2m        6          6          v0.144.1
 # ...
 ```
 
-The sample `VERSION` value comes from the released R0 image. Use the value reported by your own lab; it may change with the image release. Compare `APPLIEDG` with `CURRENTG` rather than matching the sample version.
+The sample output above is an unverified illustrative expectation, not observed on an R2 clone; the `VERSION` value in particular stays provisional until observed on the R2 (Fabric v0.144.1) lab image. Use the value reported by your own lab; it may change with the image release. Compare `APPLIEDG` with `CURRENTG` rather than matching the sample version.
 
 > **Note on events:** The current Fabric version does not emit Kubernetes Events for VPC operations. Read `test-vpc` to confirm its stored spec; Agent status reports only the current switch baseline for this unattached VPC.
 
@@ -366,10 +367,10 @@ The sample `VERSION` value comes from the released R0 image. Use the value repor
 # View all Agent CRDs (one per switch) — agents live in the default namespace
 kubectl get agents
 
-# Expected output:
+# Expected output (UNVERIFIED illustrative expectation for R2 / v0.144.1; placeholders, not observed):
 # NAME       ROLE          DESCR           APPLIED   APPLIEDG   CURRENTG   VERSION
-# leaf-01    server-leaf   VS-01 MCLAG 1   Xm        6          6          v0.96.2
-# leaf-02    server-leaf   VS-02 MCLAG 1   Xm        6          6          v0.96.2
+# leaf-01    server-leaf   VS-01 ESLAG 2   Xm        6          6          v0.144.1
+# leaf-02    server-leaf   VS-02 ESLAG 2   Xm        6          6          v0.144.1
 # ... (7 agents total)
 ```
 

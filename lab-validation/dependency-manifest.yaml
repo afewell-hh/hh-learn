@@ -153,7 +153,7 @@ modules:
         name: server-01-web-servers
         vpc: webapp-prod
         subnet: web-servers
-        connection: server-01--mclag--leaf-01--leaf-02
+        connection: server-01--eslag--leaf-01--leaf-02
         namespace: default
       - type: vpcattachment
         name: server-05-worker-nodes
@@ -163,7 +163,7 @@ modules:
         namespace: default
     destroys: []
     notes: >
-      Attaches server-01 (MCLAG, web-servers subnet) and server-05 (ESLAG,
+      Attaches server-01 (ESLAG on leaf-01/02, web-servers subnet) and server-05 (ESLAG,
       worker-nodes subnet) to webapp-prod. YAML files created locally during
       lab are not K8s resources.
 
