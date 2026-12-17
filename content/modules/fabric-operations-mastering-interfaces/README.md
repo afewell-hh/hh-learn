@@ -558,7 +558,7 @@ The virtual switches may not export physical temperature, fan, PSU or ASIC/TCAM 
 
 ## Integrated Troubleshooting Scenario
 
-The following DHCP incident is **illustrative**. This R0 lab does not seed `broken-vpc`, `broken-vpc.yaml` or a DHCP fault. Do not create or alter an object to make the story appear real. The runnable reads below use the `test-vpc` from Module 1.2 and the Gitea teaching history.
+The following DHCP incident is **illustrative**. The tested R0 and R1 labs do not seed `broken-vpc`, `broken-vpc.yaml` or a DHCP fault. Do not create or alter an object to make the story appear real. The runnable reads below use the `test-vpc` from Module 1.2 and the Gitea teaching history.
 
 A colleague says a server has no DHCP lease. First ask for the exact VPC and VPCAttachment names, the server connection and the time of failure. Determine whether the desired configuration came from a Gitea commit synced by ArgoCD or a direct `kubectl apply`. The `test-vpc` in Module 1.2 was applied directly, so it has no Gitea commit to audit.
 
@@ -575,7 +575,7 @@ kubectl get vpcattachments
 kubectl get agents
 ```
 
-Confirm that `test-vpc` exists and read its stored subnet spec. It is unattached in this module, so no server DHCP claim follows from its existence. A VPC `Events: <none>` line is expected on the released R0 baseline and **does not prove** reconciliation or server connectivity. For a real attached VPC, confirm the named VPCAttachment and connection, then check affected Agent desired entries, `APPLIEDG == CURRENTG`, the server lease and a bounded dataplane test. An admission rejection may stop an invalid object before it exists; use the returned API error instead of inventing a VPC warning event.
+Confirm that `test-vpc` exists and read its stored subnet spec. It is unattached in this module, so no server DHCP claim follows from its existence. A VPC `Events: <none>` line is expected on the tested R0 and R1 baseline and **does not prove** reconciliation or server connectivity. For a real attached VPC, confirm the named VPCAttachment and connection, then check affected Agent desired entries, `APPLIEDG == CURRENTG`, the server lease and a bounded dataplane test. An admission rejection may stop an invalid object before it exists; use the returned API error instead of inventing a VPC warning event.
 
 ### Step 3: Read observed fabric health
 

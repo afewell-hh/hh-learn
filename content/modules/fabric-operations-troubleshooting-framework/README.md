@@ -36,13 +36,13 @@ After this module, you can:
 
 ### Prerequisites
 
-You should know how to run `kubectl` on the lab VM and navigate Grafana. The released R0 VM has a running fabric, but it does not seed a student VPC for this module. Earlier courses explain VPCs, VPCAttachments and Agent generations; you do not need to preserve their objects to complete this lesson.
+You should know how to run `kubectl` on the lab VM and navigate Grafana. The tested R0 and R1 VMs have a running fabric, but neither seeds a student VPC for this module. Earlier courses explain VPCs, VPCAttachments and Agent generations; you do not need to preserve their objects to complete this lesson.
 
 ## Scenario: an unconfirmed VPC connectivity report
 
 A user reports that `server-07` cannot reach a gateway in `customer-app-vpc`. They say an attachment was submitted earlier. You have no manifest, apply output or ArgoCD sync result yet.
 
-On a fresh released R0 VM, `customer-app-vpc` and a server-07 attachment to it are absent. The actual wiring Connection is `server-07--unbundled--leaf-03`, with switch port `leaf-03/E1/3`. These facts are the starting observations, not a prearranged VLAN fault. The report is still useful: it tells you what configuration and history to request.
+On a fresh lab VM, `customer-app-vpc` and a server-07 attachment to it are absent. The actual wiring Connection is `server-07--unbundled--leaf-03`, with switch port `leaf-03/E1/3`. These facts are the starting observations, not a prearranged VLAN fault. The report is still useful: it tells you what configuration and history to request.
 
 ### The hypothesis loop
 
@@ -73,7 +73,7 @@ kubectl get agent leaf-03 -o json | jq '{currentGeneration: .metadata.generation
 
 On the released baseline, the VPC command prints nothing and the attachment query prints `[]`. The attachment filter selects `.spec.subnet` values beginning with `customer-app-vpc/`, the `vpc/subnet` reference form. The Connection lookup returns `server-07--unbundled--leaf-03` and `leaf-03/E1/3`. The port JSONPath applies to an **unbundled** Connection; if your wiring shows a different type, inspect that Connection's YAML before choosing a port. Compare `APPLIEDG` with `CURRENTG` for all seven Agents; use leaf-03's interface object for operational state. If the reported VPC exists in your lab, inspect its actual spec and attachment before deciding whether a connection mismatch is possible.
 
-**What you can conclude:** the reported VPC and attachment are absent now on a fresh R0 VM. The Connection exists independently of any VPC. An interface reported `up` and equal Agent generations do not establish DHCP, gateway reachability, or VLAN configuration. Ask the user for the intended VPC and attachment manifests and the result of `kubectl apply` or the ArgoCD sync. An admission error can be identified from that submission result; `kubectl get` alone cannot reconstruct one.
+**What you can conclude:** the reported VPC and attachment are absent now on a fresh lab VM. The Connection exists independently of any VPC. An interface reported `up` and equal Agent generations do not establish DHCP, gateway reachability, or VLAN configuration. Ask the user for the intended VPC and attachment manifests and the result of `kubectl apply` or the ArgoCD sync. An admission error can be identified from that submission result; `kubectl get` alone cannot reconstruct one.
 
 ### Add operational context when the objects exist
 
@@ -129,7 +129,7 @@ Confirm the ArgoCD application revision and compare the live VPC/attachment spec
 
 ## Practice: write a supported next action
 
-For the fresh R0 observations above, write three lines:
+For the fresh lab observations above, write three lines:
 
 1. **Reported:** server-07 cannot reach `customer-app-vpc`; the claimed earlier submission is unverified.
 2. **Observed:** the VPC and matching attachment are absent; server-07 is physically connected to leaf-03/E1/3; record the actual Agent generation and interface state you saw.

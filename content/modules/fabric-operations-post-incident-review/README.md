@@ -23,7 +23,7 @@ order: 404
 
 A post-incident review (PIR) records what was observed, what remains unknown, and what a team will improve. A useful review does not need to invent a root cause. In this lab, you will draft a **preliminary review** from the reported server-07 connectivity issue in Diagnosis Lab and, if available, your controlled GitOps rollback in Rollback & Recovery.
 
-The released R0 lab does **not** contain the old `customer-app-vpc` incident fixture. The previous story that a VLAN changed from 1025 to 1020, that VLANs 1020–1029 are reserved, and that support restored connectivity with VLAN 1030 was not observed. No outage, support response or server recovery was proven by these lessons. Treat those claims as discarded examples, not evidence for your review.
+The tested R0 and R1 labs do **not** contain the old `customer-app-vpc` incident fixture. The previous story that a VLAN changed from 1025 to 1020, that VLANs 1020–1029 are reserved, and that support restored connectivity with VLAN 1030 was not observed. No outage, support response or server recovery was proven by these lessons. Treat those claims as discarded examples, not evidence for your review.
 
 ### Learning objectives
 
@@ -38,7 +38,7 @@ After this module, you can:
 
 If you completed Diagnosis Lab (4.2), use your local evidence report. It should distinguish the **reported** server-07 symptom from the VPC, attachment, Connection, Agent and Grafana observations. If you completed Rollback & Recovery (4.3), add your own creation and revert commit hashes, the practice VPC UID, ArgoCD's exact synced revisions and the VPC's final absence. That rollback was a controlled exercise on an unattached VPC; it was not a repair of the reported server-07 issue.
 
-Neither prior module is required. On a fresh released R0 VM, run this short read-only check as `ubuntu` and record the time in UTC:
+Neither prior module is required. On a fresh lab VM, run this short read-only check as `ubuntu` and record the time in UTC:
 
 ```bash
 set -o pipefail
@@ -50,7 +50,7 @@ kubectl get connections -o json | jq '[.items[] | select(.metadata.name | starts
 kubectl get agents
 ```
 
-On the released R0 baseline, context `vlab` is expected, the named VPC is absent, the attachment search is empty, and the Connection lookup identifies the actual server-07 wiring. `set -o pipefail` keeps a failed `kubectl` read from being hidden by `jq`. Record the values you see rather than copying an old port name. A missing object at collection time does **not** show whether a request was submitted, rejected or later deleted. If a command fails, record the error and stop drawing conclusions from its missing output.
+On the tested R0 and R1 baseline, context `vlab` is expected, the named VPC is absent, the attachment search is empty, and the Connection lookup identifies the actual server-07 wiring. `set -o pipefail` keeps a failed `kubectl` read from being hidden by `jq`. Record the values you see rather than copying an old port name. A missing object at collection time does **not** show whether a request was submitted, rejected or later deleted. If a command fails, record the error and stop drawing conclusions from its missing output.
 
 If you have no 4.3 record, use this **illustrative** rollback record only to practice the review format: "A learner pushed a creation commit, observed a VPC UID, pushed a revert commit, then saw ArgoCD Synced at the revert revision and the VPC absent." It provides no hash, timestamp, outage or proof about your VM. Mark it as a sample in your worksheet.
 

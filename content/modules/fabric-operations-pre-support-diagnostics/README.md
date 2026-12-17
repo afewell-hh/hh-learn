@@ -106,7 +106,7 @@ By the end of this module, you will be able to:
 
 ## Scenario: Complete Pre-Escalation Diagnostic Collection
 
-A user reports that `server-07` cannot reach a proposed `customer-app-vpc`. First establish whether that configuration exists. The released R0 VM does not seed this VPC or a server-07 attachment, so this exercise works from a fresh VM without creating a fault or changing fabric objects. Treat the report as unconfirmed until the evidence supports it.
+A user reports that `server-07` cannot reach a proposed `customer-app-vpc`. First establish whether that configuration exists. The tested R0 and R1 VMs do not seed this VPC or a server-07 attachment, so this exercise works from a fresh VM without creating a fault or changing fabric objects. Treat the report as unconfirmed until the evidence supports it.
 
 **Environment Access:**
 - **Grafana:** http://YOUR_VM_IP:3000
@@ -230,7 +230,7 @@ If the controller has restarted, add its previous log with `kubectl logs -n fab 
 
 ### Task 3: Record a supported decision
 
-Open `$OUTDIR/report.txt` and add a decision with the evidence behind it. On a fresh R0 VM, record **configuration/request history needed**: the reported VPC and attachment are absent, and no submission result was provided. Ask for the intended VPC/attachment manifests and the `kubectl apply` result or ArgoCD sync result. A known admission error with a clear configuration fix can be self-resolved. Escalate a controller crash, persistent Agent divergence or unexplained forwarding failure only when the corresponding evidence exists.
+Open `$OUTDIR/report.txt` and add a decision with the evidence behind it. On a fresh lab VM, record **configuration/request history needed**: the reported VPC and attachment are absent, and no submission result was provided. Ask for the intended VPC/attachment manifests and the `kubectl apply` result or ArgoCD sync result. A known admission error with a clear configuration fix can be self-resolved. Escalate a controller crash, persistent Agent divergence or unexplained forwarding failure only when the corresponding evidence exists.
 
 ### Task 4: Draft a support handoff
 

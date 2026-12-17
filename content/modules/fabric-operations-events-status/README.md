@@ -115,7 +115,7 @@ By the end of this module, you will be able to:
 
 ## Scenario: Investigate a DHCP request on the released lab
 
-A user says `server-03` cannot get an address from `testapp-vpc`. Your first job is to establish what was actually requested and applied. The released R0 VM does not seed `testapp-vpc` or a server-03 VPCAttachment, so this exercise uses the real, read-only baseline. It works on a fresh VM and after the earlier VPC decommission lesson. Do not create a fault, VPC, or attachment for this module.
+A user says `server-03` cannot get an address from `testapp-vpc`. Your first job is to establish what was actually requested and applied. The tested R0 and R1 VMs do not seed `testapp-vpc` or a server-03 VPCAttachment, so this exercise uses the real, read-only baseline. It works on a fresh VM and after the earlier VPC decommission lesson. Do not create a fault, VPC, or attachment for this module.
 
 **Environment access:** `kubectl` runs as `ubuntu` on the lab VM in the default `vlab` context. Open Grafana at `http://YOUR_VM_IP:3000` in your own browser.
 
@@ -137,11 +137,11 @@ kubectl get vpc testapp-vpc -o name --ignore-not-found
 kubectl get vpcattachments -o json | jq '[.items[] | select((.spec.subnet // "") | startswith("testapp-vpc/")) | {name: .metadata.name, subnet: .spec.subnet, connection: .spec.connection}]'
 ```
 
-On a fresh released R0 VM, the first command prints nothing and the second prints `[]`. These observations mean the requested VPC and attachment are absent. They do **not** prove why: nobody may have submitted them, they may have been deleted, or an earlier apply may have failed. An admission webhook error appears at `kubectl apply` time; Kubernetes Events do not reconstruct one after the fact for these fabric resources. If your lab has different objects, record the actual names and inspect their specs instead of treating the baseline output as a fault.
+On a fresh lab VM, the first command prints nothing and the second prints `[]`. These observations mean the requested VPC and attachment are absent. They do **not** prove why: nobody may have submitted them, they may have been deleted, or an earlier apply may have failed. An admission webhook error appears at `kubectl apply` time; Kubernetes Events do not reconstruct one after the fact for these fabric resources. If your lab has different objects, record the actual names and inspect their specs instead of treating the baseline output as a fault.
 
 ### Task 3: Inspect the relevant Agent's applied state
 
-The following commands use the released R0 wiring (`leaf-01/E1/7`). If Task 1 found a different switch or port, substitute those values here.
+The following commands use the tested R0 and R1 wiring (`leaf-01/E1/7`). If Task 1 found a different switch or port, substitute those values here.
 
 ```bash
 kubectl get agents
@@ -152,11 +152,11 @@ Compare `APPLIEDG` and `CURRENTG` for leaf-01 and the other switches. Equal gene
 
 ### Task 4: Compare the switch view with Grafana
 
-Open **Hedgehog Switch Interface Counters** in Grafana. On released R0, set the **Switch** variable to `leaf-01` and the **Interface** variable to `E1/7`; use Task 1's actual values if your wiring differs. Record the interface state and any counters or traffic series that the dashboard actually displays. A quiet port on a lab with no tenant attachment is not, by itself, evidence of a switch or DHCP fault. Grafana does not prove that a VPC, VPCAttachment, or VLAN was accepted; use the Kubernetes objects and Agent generations for those questions.
+Open **Hedgehog Switch Interface Counters** in Grafana. On the tested R0 and R1 images, set the **Switch** variable to `leaf-01` and the **Interface** variable to `E1/7`; use Task 1's actual values if your wiring differs. Record the interface state and any counters or traffic series that the dashboard actually displays. A quiet port on a lab with no tenant attachment is not, by itself, evidence of a switch or DHCP fault. Grafana does not prove that a VPC, VPCAttachment, or VLAN was accepted; use the Kubernetes objects and Agent generations for those questions.
 
 ### Task 5: State the diagnosis and next action
 
-For the fresh R0 baseline, the supported diagnosis is: the reported `testapp-vpc` is currently absent and `server-03` has no attachment to it. The physical Connection exists, but it cannot supply DHCP for an absent VPC. The submission history is unknown, so record the missing desired objects and hand the request to the VPC provisioning workflow from Course 2. Do not claim an admission rejection, switch failure, VLAN conflict, or successful repair without evidence. This module makes no changes, so it has no cleanup step.
+For the fresh lab baseline, the supported diagnosis is: the reported `testapp-vpc` is currently absent and `server-03` has no attachment to it. The physical Connection exists, but it cannot supply DHCP for an absent VPC. The submission history is unknown, so record the missing desired objects and hand the request to the VPC provisioning workflow from Course 2. Do not claim an admission rejection, switch failure, VLAN conflict, or successful repair without evidence. This module makes no changes, so it has no cleanup step.
 
 If your lab already has a `testapp-vpc` and a server-03 attachment, use the object reads in Task 2 and Agent checks in Task 3 to compare their actual specs and generations with the Connection, then investigate the observed interface state. The printed fresh-baseline diagnosis no longer applies in that case.
 

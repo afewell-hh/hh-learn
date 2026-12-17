@@ -23,7 +23,9 @@ order: 403
 
 A GitOps rollback is a new commit that undoes an earlier change while preserving the history of both actions. In this lab, you will create one **student-owned, unattached practice VPC** through the teaching repository, observe ArgoCD create it, revert your actual creation commit, and verify ArgoCD prunes the VPC. No server is attached, so this tests the Git → ArgoCD → Kubernetes rollback path. It does not claim to restore a dataplane outage.
 
-The released R0 VM has the `student/hedgehog-config` repository in Gitea and an ArgoCD application named `hedgehog-config` that reads its `active/` directory. The example `webapp-vpc` and commit `a1b2c3d` are not seeded. You will use the commit hash Git gives you, never a placeholder.
+The tested R0 and R1 VMs have the `student/hedgehog-config` repository in Gitea and an ArgoCD application named `hedgehog-config` that reads its `active/` directory. The example `webapp-vpc` and commit `a1b2c3d` are not seeded. You will use the commit hash Git gives you, never a placeholder.
+
+The practice VPC name `r0-revert` is historical; use that name unchanged on R1.
 
 ### Learning objectives
 
@@ -37,7 +39,7 @@ After this module, you can:
 
 ### Prerequisites and scope
 
-Start with a running released R0 lab VM. You need `kubectl` and `argocd` as `ubuntu`, and the course Gitea student login for Git prompts. No pre-existing student VPC is required. This lab temporarily creates and then deletes `r0-revert`; it leaves two new commits in the teaching repository and no practice VPC. Do not run it concurrently with another learner editing the same repo.
+Start with a running lab VM from the Access lesson. You need `kubectl` and `argocd` as `ubuntu`, and the course Gitea student login for Git prompts. No pre-existing student VPC is required. This lab temporarily creates and then deletes `r0-revert`; it leaves two new commits in the teaching repository and no practice VPC. Do not run it concurrently with another learner editing the same repo.
 
 Run the shell blocks in one terminal session so `CREATE` and `REVERT` remain available. Keep credentials out of command lines, repository files, screenshots and support bundles. Git may prompt for the course student username and password; enter them at the prompt, never in the clone URL. Do not use your GitHub or GCP account for this lab.
 
