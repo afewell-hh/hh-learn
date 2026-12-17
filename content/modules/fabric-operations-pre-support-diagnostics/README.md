@@ -234,11 +234,7 @@ Open `$OUTDIR/report.txt` and add a decision with the evidence behind it. On a f
 
 ### Task 4: Draft a support handoff
 
-Create `$OUTDIR/support-ticket.md` with the report, observed resource names, collection time, checklist results, versions, and any screenshots. Mark unverified symptoms as **reported**, state what was actually observed, and leave severity and impact as **unknown** until confirmed. Include the decision from Task 3 and the next requested evidence. Recreate the archive after adding the draft:
-
-```bash
-tar czf "$OUTDIR.tar.gz" "$OUTDIR"
-```
+Create `$OUTDIR/support-ticket.md` with the report, observed resource names, collection time, checklist results, versions, and any screenshots. Mark unverified symptoms as **reported**, state what was actually observed, and leave severity and impact as **unknown** until confirmed. Include the decision from Task 3 and the next requested evidence. Recreate the archive after adding the draft by repeating the archive command in Task 2.
 
 Review the bundle manually before sharing it. List its contents with `tar tzf "$OUTDIR.tar.gz"` and check file sizes. A word search for `password`, `token` and `secret` can help find material to inspect, but automated replacement does not reliably redact credentials.
 
@@ -297,10 +293,7 @@ Complete diagnostic package includes:
 8. **Grafana Screenshots:** Interfaces, Logs, Fabric, Platform dashboards
 9. **Timestamp:** When diagnostics collected
 
-**Package it:**
-```bash
-tar czf hedgehog-diagnostics-$(date +%Y%m%d-%H%M%S).tar.gz hedgehog-diagnostics-*/
-```
+**Package it:** Use the archive command in Task 2 for the `$OUTDIR` directory you collected; review the bundle before sharing it.
 
 **Don't include:** Secrets/credentials (redact), unrelated resources, excessive logs, binaries
 
