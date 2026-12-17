@@ -293,7 +293,7 @@ Complete diagnostic package includes:
 8. **Grafana Screenshots:** Interfaces, Logs, Fabric, Platform dashboards
 9. **Timestamp:** When diagnostics collected
 
-**Package it:** Use the archive command in Task 2 for the directory you collected; review the bundle before sharing it.
+**Package it:** Use the archive command in Task 2 for the `$OUTDIR` directory you collected; review the bundle before sharing it.
 
 **Don't include:** Secrets/credentials (redact), unrelated resources, excessive logs, binaries
 
