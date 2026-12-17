@@ -169,10 +169,9 @@ Record the actual port, operational state and counters. Interface status does no
 
 ```bash
 kubectl get agent "$SW" -o json | jq '.status.state.bgpNeighbors // {}'
-curl -fsSG --data-urlencode 'query=fabric_agent_bgp_neighbor_session_state' http://127.0.0.1:9090/api/v1/query | jq '{series: (.data.result | length), notEstablished: [.data.result[]? | select(.value[1] != "6") | .metric]}'
 ```
 
-Prometheus state `6` means Established. Check that `series` is greater than zero before interpreting an empty `notEstablished` array; no series is a telemetry gap, not proof that every session is healthy. After a fresh boot, wait a few minutes and repeat the query if no series have arrived yet. BGP health is context, not an explanation for a VPC that is absent.
+In Prometheus at `http://YOUR_VM_IP:9090`, enter `fabric_agent_bgp_neighbor_session_state` in the query field and select **Execute**. Confirm that series exist and each value is `6` (Established). No series is a telemetry gap, not proof that every session is healthy. After a fresh boot, wait a few minutes and repeat the query if no series have arrived yet. BGP health is context, not an explanation for a VPC that is absent.
 
 **5. Grafana review**
 
