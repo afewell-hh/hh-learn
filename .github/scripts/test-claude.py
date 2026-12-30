@@ -9,14 +9,18 @@ import unittest
 import yaml
 
 
+WORKFLOWS = Path(__file__).resolve().parents[1] / "workflows"
+
+
 class DispatchTest(unittest.TestCase):
     def test_issue_only(self):
-        config = yaml.safe_load(Path(".github/workflows/claude.yml").read_text())
+        config = yaml.safe_load((WORKFLOWS / "claude.yml").read_text())
         # PyYAML's default schema reads the unquoted key "on" as True.
         events = config.get("on", config.get(True))
         self.assertEqual(events, {"issue_comment": {"types": ["created"]}})
         job = config["jobs"]["claude"]
-        for guard in ("!github.event.issue.pull_request", "github.run_attempt == 1",
+        for guard in ("github.event.comment.user.type == 'User'",
+                      "!github.event.issue.pull_request", "github.run_attempt == 1",
                       "github.event.issue.state == 'open'", "github.event.comment.author_association",
                       "startsWith(github.event.comment.body, '@claude ')"):
             self.assertIn(guard, job["if"])
@@ -29,7 +33,7 @@ class ReviewTest(unittest.TestCase):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        config = yaml.safe_load(Path(".github/workflows/claude-code-review.yml").read_text())
+        config = yaml.safe_load((WORKFLOWS / "claude-code-review.yml").read_text())
         steps = config["jobs"]["claude-review"]["steps"]
         self.gate = next(step["run"] for step in steps if step.get("id") == "gate")
         self.verify = steps[-1]["run"]
