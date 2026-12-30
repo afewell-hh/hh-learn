@@ -191,6 +191,10 @@ CI gates:
 ## Incident Handling
 - For production-impacting issues, use the bug template with `priority/P0` and `blocked` as needed. Add a brief postmortem comment once resolved.
 
+## Checking learner dashboard changes
+
+Run `npm run lint` and `npm run build` before requesting review. The Learn and Design Manager JavaScript folders use browser globals. Keep runtime-specific globals scoped in `eslint.config.js` and keep captured verification files under lint. For enrollment cards, compare the pathway and course views with no progress, partial progress and completion, including missing catalog metadata. Check the label, progress count, badge and destination in each case. The pathway branch returns before the course renderer and owns its own local values.
+
 ## Release Notes
 
 ### 2026-05-14: Phase 5B Deterministic Suite Stabilization + Pathway Badge Marker Disambiguation (Issue #465 / PR #466)
