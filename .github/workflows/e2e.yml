@@ -1,37 +1,18 @@
 name: E2E Tests (Playwright)
 
+# Live integration only. PR coverage runs separately in e2e-smoke.yml.
 on:
   workflow_dispatch:
     inputs:
+      confirm_live:
+        description: "Use live learning services and test data"
+        type: boolean
+        required: true
+        default: false
       module_url:
         description: "Override module URL (optional)"
         required: false
         default: ""
-  push:
-    branches: [ main ]
-    paths:
-      - "tests/e2e/**"
-      - "playwright.config.ts"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/e2e.yml"
-      - "clean-x-hedgehog-templates/**"
-      - "src/**"
-  pull_request:
-    branches: [ main ]
-    paths:
-      - "tests/e2e/**"
-      - "playwright.config.ts"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/e2e.yml"
-      - "clean-x-hedgehog-templates/**"
-      - "src/**"
-    paths-ignore:
-      - "content/**"
-  schedule:
-    - cron: '0 9 * * *'
-
 permissions:
   contents: read
 
@@ -41,6 +22,7 @@ concurrency:
 
 jobs:
   e2e:
+    if: github.ref == 'refs/heads/main' && inputs.confirm_live
     runs-on: ubuntu-latest
     env:
       SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL || '' }}

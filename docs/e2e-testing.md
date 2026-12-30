@@ -15,7 +15,9 @@ Local Run
 
 GitHub Actions
 - Workflow: .github/workflows/e2e.yml
-- Triggers: push (main/pr61), PR to main, nightly (09:00 UTC), manual.
+- The legacy browser matrix and `.github/workflows/api-smoke-tests.yml` run only on explicit manual dispatch from main with `confirm_live` selected. Other refs or leaving confirmation off skip the jobs. A skip provides no evidence.
+- These integrations can update test records, send analytics and notify configured channels. Review the destination and obtain authorization for the test environment before dispatch. Do not use a live suite as a routine PR check.
+- `nightly-auth-mvp.yml` and `shadow-live-nightly.yml` cover different journeys. They do not establish that the legacy matrix or API suite ran.
 - Matrix Strategy: Tests run in parallel across 3 modules:
   - Accessing the Hedgehog Virtual Lab with Google Cloud
   - Deploying the Virtual Lab on AWS
@@ -30,16 +32,11 @@ Module URL Override
 - Default: Matrix runs across 3 predefined module URLs.
 - Override: set MODULE_URL env locally or use workflow_dispatch input in Actions to test a specific module.
 
-Branch Protection Setup
-To require E2E tests before merging to main:
-1. Go to GitHub → Settings → Branches → Branch protection rules
-2. Add/edit rule for `main` branch
-3. Enable "Require status checks to pass before merging"
-4. Search for and select: "e2e" (this is the job name from e2e.yml)
-5. Enable "Require branches to be up to date before merging" (recommended)
-6. Save changes
+Pull request coverage
 
-Note: The workflow must run at least once before the "e2e" check appears in the list.
+The PR smoke job in `e2e-smoke.yml` runs the shadow-deterministic project. It substitutes selected application scripts and API responses but still uses shared test state. Check for overlapping runs when a completion indicator is unexpectedly missing. Preserve the failed run and compare the same revision in isolation.
+
+Do not require the manual `e2e` job on pull requests. If selecting a required browser check, verify the PR smoke job's actual status name and coverage first.
 
 Notes
 - Site uses navigator.sendBeacon; test inspects page.on('request') to assert POSTs to /events/track.
