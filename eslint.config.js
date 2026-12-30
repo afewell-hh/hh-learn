@@ -35,11 +35,16 @@ export default [
   {
     files: [
       'clean-x-hedgehog-templates/assets/js/**/*.js',
+      'clean-x-hedgehog-templates/learn/assets/js/**/*.js',
+      'verification-output/issue-232/template_enrollment.min.js',
+      'verification-output/issue-276/action-runner.js',
       'clean-x-hedgehog-templates/assets/shadow/js/**/*.js',
     ],
     languageOptions: {
       globals: {
         window: 'readonly',
+        CustomEvent: 'readonly',
+        URLSearchParams: 'readonly',
         document: 'readonly',
         navigator: 'readonly',
         localStorage: 'readonly',
@@ -52,9 +57,12 @@ export default [
         clearInterval: 'readonly',
         requestAnimationFrame: 'readonly',
         cancelAnimationFrame: 'readonly',
-        URLSearchParams: 'readonly',
       },
     },
+  },
+  {
+    files: ['verification-output/issue-267/test-*.js', 'scripts/hubspot/ensure-no-membership-protection.js'],
+    languageOptions: { globals: { URL: 'readonly', URLSearchParams: 'readonly' } },
   },
   // GitHub automation scripts run in Node 18+/22 where fetch exists
   {
