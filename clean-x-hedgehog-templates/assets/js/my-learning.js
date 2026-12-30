@@ -239,19 +239,19 @@
     var enrolledAt = item.enrolled_at || '';
 
     if (type === 'pathway') {
-      var href = '/learn/pathways/' + slug;
-      var title = slugToTitle(slug);
+      const href = '/learn/pathways/' + slug;
+      const title = slugToTitle(slug);
       var pathwayCrm = (progressData && progressData.progress && progressData.progress[slug]) || {};
       var crmCourses = pathwayCrm.courses || {};
       var completedCount = Object.keys(crmCourses).filter(function(cs){ return crmCourses[cs] && crmCourses[cs].completed; }).length;
       var courseSlugs = (pathwayHubDbData && pathwayHubDbData.course_slugs && pathwayHubDbData.course_slugs.length)
         ? pathwayHubDbData.course_slugs : Object.keys(crmCourses);
       var totalCount = courseSlugs.length;
-      var pct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
-      var isComplete = !!pathwayCrm.completed;
+      const pct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+      const isComplete = !!pathwayCrm.completed;
       var hasStarted = !!pathwayCrm.started || completedCount > 0;
 
-      var badge = isComplete ? statusBadgeHtml('Completed','status-completed') :
+      const badge = isComplete ? statusBadgeHtml('Completed','status-completed') :
                   (hasStarted ? statusBadgeHtml('In Progress','status-in-progress') :
                   statusBadgeHtml('Not Started','status-not-started'));
 
@@ -261,7 +261,7 @@
         if (!crmCourses[cs] || !crmCourses[cs].completed) { nextCourse = cs; break; }
       }
 
-      var html = '<div class="enrollment-card-header">\
+      let html = '<div class="enrollment-card-header">\
           <h3><a href="'+href+'" style="color:#1a4e8a;text-decoration:none;">'+title+'</a></h3>\
           <div class="enrollment-badges"><span class="enrollment-badge">pathway</span>'+badge+'</div>\
         </div>';
